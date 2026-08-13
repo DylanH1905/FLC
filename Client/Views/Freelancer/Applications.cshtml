@@ -1,0 +1,136 @@
+@using BusinessObjects.Enums
+@using BusinessObjects.DTOs
+@model BusinessObjects.Common.PaginateResult<ApplicationHistoryDto>
+
+@{
+    ViewBag.Title = "Danh sách đơn ứng tuyển";
+    Layout = "_Layout"; 
+    var currentStatus = ViewData["StatusFilter"] as ApplicationStatus?;
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 my-4">
+    <div class="fl-settings-wrapper shadow-sm">
+        
+        @await Html.PartialAsync("_FreelancerSidebar", "Applications")
+        
+        <div class="fl-settings-content">
+            <div class="fl-content-header d-flex justify-content-between align-items-center">
+                <span>Danh sách đơn ứng tuyển</span>
+                
+                <div class="btn-group" role="group">
+                    <a href="/freelancer/applications" class="btn btn-sm @(currentStatus == null ? "btn-primary" : "btn-outline-primary")">Tất cả</a>
+                    <a href="/freelancer/applications?status=@((int)ApplicationStatus.PENDING)" class="btn btn-sm @(currentStatus == ApplicationStatus.PENDING ? "btn-primary" : "btn-outline-primary")">Đang chờ</a>
+                    <a href="/freelancer/applications?status=@((int)ApplicationStatus.ACCEPTED)" class="btn btn-sm @(currentStatus == ApplicationStatus.ACCEPTED ? "btn-primary" : "btn-outline-primary")">Đã duyệt</a>
+                    <a href="/freelancer/applications?status=@((int)ApplicationStatus.REJECTED)" class="btn btn-sm @(currentStatus == ApplicationStatus.REJECTED ? "btn-primary" : "btn-outline-primary")">Từ chối</a>
+                    <a href="/freelancer/applications?status=@((int)ApplicationStatus.CANCELLED)" class="btn btn-sm @(currentStatus == ApplicationStatus.CANCELLED ? "btn-primary" : "btn-outline-primary")">Đã hủy</a>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                @if (Model.Items != null && Model.Items.Any())
+                {
+                    foreach (var app in Model.Items)
+                    {
+                        <div class="card mb-3 border-0 shadow-sm" style="border-radius: 8px; border: 1px solid #f0f0f0 !important;">
+                            <div class="card-body p-4">
+                                <div class="d-flex justify-content-between align-items-start flex-wrap">
+                                    <div class="d-flex gap-3 align-items-center">
+                                        <img src="@(string.IsNullOrEmpty(app.Logo) ? "/image/user.png" : app.Logo)" 
+                                             alt="Logo" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 1px solid #eee;" />
+                                        <div>
+                                            <h5 class="card-title mb-1">
+                                                <a href="/freelancer/jobs/@app.JobId" class="text-decoration-none fw-bold" style="color: #0F172A;">@app.JobTitle</a>
+                                            </h5>
+                                            <p class="text-muted mb-0 small">
+                                                <i class="bi bi-building"></i> @app.CompanyName (@app.EmployerName) • Ngày nộp @app.AppliedAt.ToString("dd/MM/yyyy HH:mm")
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="text-end">
+                                        @if (app.Status == ApplicationStatus.PENDING)
+                                        {
+                                            <span class="badge bg-warning text-dark px-3 py-2" style="font-size: 12px; border-radius: 20px;">Đang chờ</span>
+                                        }
+                                        else if (app.Status == ApplicationStatus.ACCEPTED)
+                                        {
+                                            <span class="badge bg-success px-3 py-2" style="font-size: 12px; border-radius: 20px;">Đã duyệt</span>
+                                        }
+                                        else if (app.Status == ApplicationStatus.REJECTED)
+                                        {
+                                            <span class="badge bg-danger px-3 py-2" style="font-size: 12px; border-radius: 20px;">Từ chối</span>
+                                        }
+                                        else if (app.Status == ApplicationStatus.CANCELLED)
+                                        {
+                                            <span class="badge bg-secondary px-3 py-2" style="font-size: 12px; border-radius: 20px;">Đã hủy</span>
+                                        }
+                                        <div class="mt-2 fw-bold text-primary" style="font-size: 14px;">
+                                            @app.Budget.ToString("N0") VND
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr class="my-3" style="border-color: #f1f5f9;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#coverLetterModal-@app.Id">
+                                            <i class="bi bi-file-earmark-text"></i> View Cover Letter
+                                        </button>
+                                        @if (app.Status == ApplicationStatus.PENDING)
+                                        {
+                                            <form action="/freelancer/applications/@app.Id/cancel" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this application?');">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm ms-2">
+                                                    <i class="bi bi-x-circle"></i> Cancel Application
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                    @if (app.Deadline.HasValue)
+                                    {
+                                        <span class="text-muted small">Job Deadline: @app.Deadline.Value.ToString("dd/MM/yyyy")</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="modal fade" id="coverLetterModal-@app.Id" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg">
+                                    <div class="modal-header bg-light">
+                                        <h5 class="modal-title fw-bold">Cover Letter - @app.JobTitle</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body p-4">
+                                        @if (!string.IsNullOrEmpty(app.CvUrl))
+                                        {
+                                            <div class="mb-3 pb-3 border-bottom">
+                                                <span class="fw-bold text-muted small d-block mb-1">CV File:</span>
+                                                <a href="@app.CvUrl" target="_blank" class="btn btn-sm btn-outline-primary rounded-3">
+                                                    <i class="bi bi-file-earmark-arrow-down me-1"></i> Tải / Xem CV đã nộp
+                                                </a>
+                                            </div>
+                                        }
+                                        <div class="fw-bold text-muted small mb-1">Thư giới thiệu:</div>
+                                        <div style="white-space: pre-wrap; font-size: 14px; line-height: 1.6; color: #334155;">@app.CoverLetter</div>
+                                    </div>
+                                    <div class="modal-footer bg-light">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    
+                    <div class="mt-4">
+                        @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model)
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info py-4 text-center">
+                        <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
+                        You have not applied for any jobs yet, or there are no applications matching the selected status.
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

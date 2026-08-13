@@ -1,0 +1,163 @@
+@model List<BusinessObjects.DTOs.MyJobDto>
+@{
+    ViewData["Title"] = "Dự án của tôi";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 my-4">
+    <div class="fl-settings-wrapper shadow-sm">
+        
+        @await Html.PartialAsync("_FreelancerSidebar", "MyJobs")
+
+        <div class="fl-settings-content">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase me-2 text-primary"></i>Dự án của tôi</h4>
+                    <p class="text-muted mb-0 small">Quản lý và theo dõi tiến độ các công việc bạn đã nhận</p>
+                </div>
+            </div>
+
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["Success"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <ul class="nav nav-tabs fw-semibold mb-3" id="myJobTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" role="tab">
+                        <i class="bi bi-play-circle me-1"></i>Đang thực hiện
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab">
+                        <i class="bi bi-check2-circle me-1"></i>Hoàn thành / Chờ thanh toán
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="archived-tab" data-bs-toggle="tab" data-bs-target="#archived" type="button" role="tab">
+                        <i class="bi bi-archive me-1"></i>Lưu trữ / Từ chối
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content pt-3" id="myJobTabsContent">
+                <div class="tab-pane fade show active" id="active" role="tabpanel">
+                    @if (Model != null && Model.Any(m => m.ProgressStage == 1))
+                    {
+                        foreach (var job in Model.Where(m => m.ProgressStage == 1))
+                        {
+                            @await Html.PartialAsync("Components/_JobCardPartial", job)
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                            <p class="mb-0">Không có dự án nào đang thực hiện</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="tab-pane fade" id="completed" role="tabpanel">
+                    @if (Model != null && Model.Any(m => m.ProgressStage == 2 || m.ProgressStage == 3))
+                    {
+                        foreach (var job in Model.Where(m => m.ProgressStage == 2 || m.ProgressStage == 3))
+                        {
+                            @await Html.PartialAsync("Components/_JobCardPartial", job)
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                            <p class="mb-0">Chưa có dự án hoàn thành hoặc chờ thanh toán</p>
+                        </div>
+                    }
+                </div>
+
+                <div class="tab-pane fade" id="archived" role="tabpanel">
+                    @if (Model != null && Model.Any(m => m.ProgressStage == -1))
+                    {
+                        foreach (var job in Model.Where(m => m.ProgressStage == -1))
+                        {
+                            @await Html.PartialAsync("Components/_JobCardPartial", job)
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                            <p class="mb-0">Không có dự án nào trong mục lưu trữ</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<partial name="Components/_ReportEmployerModal" />
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateReview" asp-controller="Freelancer" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Đánh giá nhà tuyển dụng</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="RevieweeId" id="revieweeId" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nhà tuyển dụng</label>
+                        <p id="revieweeName" class="form-control-plaintext"></p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số sao (1-5)</label>
+                        <select name="Rating" class="form-select" required>
+                            <option value="5" selected>5 ⭐⭐⭐⭐⭐ (Rất tốt)</option>
+                            <option value="4">4 ⭐⭐⭐⭐ (Tốt)</option>
+                            <option value="3">3 ⭐⭐⭐ (Bình thường)</option>
+                            <option value="2">2 ⭐⭐ (Kém)</option>
+                            <option value="1">1 ⭐ (Rất kém)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nhận xét chi tiết</label>
+                        <textarea name="Comment" class="form-control" rows="3" required placeholder="Nhập cảm nhận của bạn về nhà tuyển dụng này..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openReviewModal(employerId, name) {
+            document.getElementById('revieweeId').value = employerId;
+            document.getElementById('revieweeName').textContent = name;
+            var modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+            modal.show();
+        }
+    </script>
+}

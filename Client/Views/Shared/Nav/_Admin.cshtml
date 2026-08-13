@@ -1,0 +1,11 @@
+@await Html.PartialAsync("Nav/_Nav",
+    new List<NavViewModel>{
+        new () { Controller = "Admin", Action = "Dashboard", Title = "Bảng thống kê" },
+        new () { Controller = "Admin", Action = "Jobs", Title = "Quản lý việc làm" },
+        new () { Controller = "Categories", Title = "Ngành nghề" },
+        new () { Controller = "Skills", Title = "Kỹ năng" },
+        new () { Controller = "Users", Title = "Người dùng" },
+        new () { Controller = "Admin", Action = "Payments", Title = "Lịch sử thanh toán" },
+        new () { Controller = "Admin", Action = "ReportList",Title = "Báo cáo vi phạm" },
+    }
+)

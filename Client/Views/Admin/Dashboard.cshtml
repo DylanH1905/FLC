@@ -1,0 +1,254 @@
+@{
+    ViewData["Title"] = "Bảng thống kê Admin";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">
+                <i class="bi bi-speedometer2 text-primary me-2"></i>Bảng thống kê
+            </h3>
+            <p class="text-muted small mb-0">
+                Tổng quan số liệu thống kê và hoạt động hệ thống
+            </p>
+        </div>
+
+        <div>
+            <select id="dashboardRange" class="form-select border rounded-3 shadow-2xs fw-medium">
+                <option value="Today">Hôm nay</option>
+                <option value="ThisWeek">Tuần này</option>
+                <option value="ThisMonth" selected>Tháng này</option>
+                <option value="ThisYear">Năm nay</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- OVERVIEW CARDS (4 KPIs) -->
+    <div class="row g-4 mb-4">
+
+        <!-- Card 1: Users -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div id="usersLoading">
+                        <div class="skeleton skeleton-text mb-2"></div>
+                        <div class="skeleton skeleton-sm"></div>
+                    </div>
+
+                    <div id="usersContent" class="d-none">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-muted small fw-medium">Tổng người dùng</span>
+                            <div class="bg-primary bg-opacity-10 text-primary rounded-circle p-2.5 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                                <i class="bi bi-people-fill fs-5"></i>
+                            </div>
+                        </div>
+                        <h2 id="totalUsers" class="fw-bold text-dark mb-2">0</h2>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-medium" id="newUsers">
+                            +0 người dùng mới
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 2: Jobs -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div id="jobsLoading">
+                        <div class="skeleton skeleton-text mb-2"></div>
+                        <div class="skeleton skeleton-sm"></div>
+                    </div>
+
+                    <div id="jobsContent" class="d-none">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-muted small fw-medium">Tổng việc làm</span>
+                            <div class="bg-info bg-opacity-10 text-info rounded-circle p-2.5 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                                <i class="bi bi-briefcase-fill fs-5"></i>
+                            </div>
+                        </div>
+                        <h2 id="totalJobs" class="fw-bold text-dark mb-2">0</h2>
+                        <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle rounded-pill fw-medium" id="activeJobs">
+                            0 việc hoạt động
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 3: Applications -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div id="applicationsLoading">
+                        <div class="skeleton skeleton-text mb-2"></div>
+                        <div class="skeleton skeleton-sm"></div>
+                    </div>
+
+                    <div id="applicationsContent" class="d-none">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-muted small fw-medium">Đơn ứng tuyển</span>
+                            <div class="rounded-circle p-2.5 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px; background-color: rgba(147, 51, 234, 0.1); color: #9333ea;">
+                                <i class="bi bi-file-earmark-person-fill fs-5"></i>
+                            </div>
+                        </div>
+                        <h2 id="totalApplications" class="fw-bold text-dark mb-2">0</h2>
+                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle rounded-pill fw-medium" id="matchRate">
+                            0% tỷ lệ khớp
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card 4: System Revenue -->
+        <div class="col-xl-3 col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100 overflow-hidden">
+                <div class="card-body p-4">
+                    <div id="revenueLoading">
+                        <div class="skeleton skeleton-text mb-2"></div>
+                        <div class="skeleton skeleton-sm"></div>
+                    </div>
+
+                    <div id="revenueContent" class="d-none">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <span class="text-muted small fw-medium">Doanh thu hệ thống</span>
+                            <div class="bg-success bg-opacity-10 text-success rounded-circle p-2.5 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                                <i class="bi bi-cash-coin fs-5"></i>
+                            </div>
+                        </div>
+                        <h2 id="totalRevenue" class="fw-bold text-success mb-2" style="font-size: 1.5rem;">0 đ</h2>
+                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill fw-medium" id="monthlyRevenue">
+                            0 đ trong kỳ
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- CHARTS SECTION -->
+    <div class="row g-4 mb-4">
+
+        <!-- USER GROWTH CHART -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-0">
+                    <h5 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-graph-up-arrow text-primary me-2"></i>Tăng trưởng người dùng
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <div id="userGrowthLoading" class="skeleton skeleton-chart" style="height: 260px;"></div>
+                    <canvas id="userGrowthContent" class="d-none" style="max-height: 280px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- JOB & APPLICATION GROWTH CHART -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-0">
+                    <h5 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-bar-chart-line text-primary me-2"></i>Thống kê việc làm & ứng tuyển
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <div id="jobGrowthLoading" class="skeleton skeleton-chart" style="height: 260px;"></div>
+                    <canvas id="jobGrowthContent" class="d-none" style="max-height: 280px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECENT TABLES SECTION -->
+    <div class="row g-4">
+
+        <!-- RECENT USERS -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-white border-bottom pt-4 px-4 pb-3">
+                    <h5 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-person-plus text-primary me-2"></i>Người dùng mới đăng ký
+                    </h5>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
+                            <thead class="table-light border-bottom">
+                                <tr class="text-secondary small fw-bold">
+                                    <th class="ps-4 py-3">Họ và tên</th>
+                                    <th class="py-3">Vai trò</th>
+                                    <th class="pe-4 text-end py-3">Ngày tham gia</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentUsersLoading">
+                                <tr>
+                                    <td colspan="3" class="p-4">
+                                        <div class="skeleton skeleton-row mb-2"></div>
+                                        <div class="skeleton skeleton-row mb-2"></div>
+                                        <div class="skeleton skeleton-row"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tbody id="recentUsersContent" class="d-none border-top-0">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RECENT JOBS -->
+        <div class="col-lg-6">
+            <div class="card shadow-sm border-0 rounded-4 h-100">
+                <div class="card-header bg-white border-bottom pt-4 px-4 pb-3">
+                    <h5 class="mb-0 fw-bold text-dark">
+                        <i class="bi bi-briefcase text-primary me-2"></i>Công việc mới đăng
+                    </h5>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
+                            <thead class="table-light border-bottom">
+                                <tr class="text-secondary small fw-bold">
+                                    <th class="ps-4 py-3">Tiêu đề công việc</th>
+                                    <th class="py-3">Nhà tuyển dụng</th>
+                                    <th class="pe-4 text-end py-3">Ngày tạo</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentJobsLoading">
+                                <tr>
+                                    <td colspan="3" class="p-4">
+                                        <div class="skeleton skeleton-row mb-2"></div>
+                                        <div class="skeleton skeleton-row mb-2"></div>
+                                        <div class="skeleton skeleton-row"></div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                            <tbody id="recentJobsContent" class="d-none border-top-0">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="~/js/pages/admin/dashboard.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,107 @@
+@using BusinessObjects.Enums
+@using BusinessObjects.DTOs
+@model Client.Models.Freelancer.FreelancerDashboardViewModel
+@{
+    ViewBag.Title = "Thống kê & Báo cáo";
+    Layout = "_Layout";
+    var transactions = ViewBag.Transactions as List<TransactionDto> ?? new List<TransactionDto>();
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 my-4">
+    <div class="fl-settings-wrapper shadow-sm">
+        @await Html.PartialAsync("_FreelancerSidebar", "Statistical")
+
+        <div class="fl-settings-content">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Thống kê & Báo cáo thu nhập</h4>
+                    <p class="text-muted mb-0 small">Theo dõi hiệu suất nộp đơn và dòng tiền tích lũy của bạn</p>
+                </div>
+            </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-xl-3">
+            <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-medium small">Tổng thu nhập thực nhận</span>
+                    <div class="d-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-3" style="width: 42px; height: 42px;">
+                        <i class="bi bi-wallet2 fs-5"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-dark mb-0" style="font-size: 1.6rem;">@Model.TotalEarnings.ToString("N0") đ</h3>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-medium small">Dự án đã nhận</span>
+                    <div class="d-flex align-items-center justify-content-center bg-success-subtle text-success rounded-3" style="width: 42px; height: 42px;">
+                        <i class="bi bi-check-circle fs-5"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-dark mb-0" style="font-size: 1.6rem;">@Model.AcceptedApplications</h3>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-medium small">Đang chờ phản hồi</span>
+                    <div class="d-flex align-items-center justify-content-center bg-warning-subtle text-warning rounded-3" style="width: 42px; height: 42px;">
+                        <i class="bi bi-hourglass-split fs-5"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-dark mb-0" style="font-size: 1.6rem;">@Model.PendingApplications</h3>
+            </div>
+        </div>
+        <div class="col-6 col-xl-3">
+            <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="text-secondary fw-medium small">Tổng đơn đã nộp</span>
+                    <div class="d-flex align-items-center justify-content-center bg-secondary-subtle text-secondary rounded-3" style="width: 42px; height: 42px;">
+                        <i class="bi bi-file-earmark-text fs-5"></i>
+                    </div>
+                </div>
+                <h3 class="fw-bold text-dark mb-0" style="font-size: 1.6rem;">@Model.TotalApplications</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Earnings Section (Full Width) -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-3 p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Các khoản thu nhập gần nhất</h5>
+                    <a href="/freelancer/transactions" class="btn btn-sm btn-outline-primary rounded-pill px-3">Xem tất cả giao dịch</a>
+                </div>
+                @if (transactions.Any(t => t.TypeName == "JOB_EARNING"))
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var t in transactions.Where(t => t.TypeName == "JOB_EARNING").Take(10))
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                                <div>
+                                    <div class="fw-bold text-dark">
+                                        @System.Text.RegularExpressions.Regex.Replace(
+                                            System.Text.RegularExpressions.Regex.Replace(t.Description ?? "", @"^(Thu\s*nhập\s*Job|Thu\s*nhap\s*Job|Thanh\s*toán\s*Job|Thanh\s*toan\s*Job):\s*", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
+                                            @"\s*\([^)]*hoa\s*h[oồ]ng[^)]*\)", "", System.Text.RegularExpressions.RegexOptions.IgnoreCase).Trim()
+                                    </div>
+                                    <small class="text-muted">@t.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                                <span class="fw-bold text-success fs-6">+@t.Amount.ToString("N0") đ</span>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-cash-stack fs-1 d-block mb-2 opacity-50"></i>
+                        <p class="mb-0">Chưa có giao dịch thu nhập nào</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

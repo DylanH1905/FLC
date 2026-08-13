@@ -1,0 +1,243 @@
+@using BusinessObjects.Enums
+@using BusinessObjects.DTOs
+@model BusinessObjects.Common.PaginateResult<ReportDto>
+@{
+    ViewData["Title"] = "Quản lý Báo cáo vi phạm";
+    Layout = "_Layout"; 
+    var currentStatus = ViewData["StatusFilter"] as ReportStatus?;
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
+    <!-- Title & Status Filters -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-shield-exclamation text-danger me-2"></i>Quản lý Báo cáo vi phạm
+            </h4>
+            <p class="text-muted mb-0 small">
+                Xem và xử lý các báo cáo vi phạm từ người dùng trong hệ thống
+            </p>
+        </div>
+        
+        <div class="btn-group rounded-pill overflow-hidden border p-1 bg-light shadow-2xs" role="group">
+            <a href="/admin/report-list" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == null ? "btn-primary shadow-sm" : "btn-light text-secondary border-0")">
+                Tất cả
+            </a>
+            <a href="/admin/report-list?status=@((int)ReportStatus.PENDING)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.PENDING ? "btn-warning text-dark shadow-sm" : "btn-light text-secondary border-0")">
+                Chờ xử lý
+            </a>
+            <a href="/admin/report-list?status=@((int)ReportStatus.REVIEWING)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.REVIEWING ? "btn-info text-white shadow-sm" : "btn-light text-secondary border-0")">
+                Đang xem xét
+            </a>
+            <a href="/admin/report-list?status=@((int)ReportStatus.RESOLVED)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.RESOLVED ? "btn-success shadow-sm" : "btn-light text-secondary border-0")">
+                Đã giải quyết
+            </a>
+            <a href="/admin/report-list?status=@((int)ReportStatus.REJECTED)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.REJECTED ? "btn-danger shadow-sm" : "btn-light text-secondary border-0")">
+                Đã từ chối
+            </a>
+        </div>
+    </div>
+
+    <!-- Minimalist Table Container -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light border-bottom">
+                    <tr class="text-secondary small fw-bold">
+                        <th class="ps-4 py-3">Tài khoản bị báo cáo</th>
+                        <th class="py-3">Người báo cáo</th>
+                        <th class="py-3">Lý do vi phạm</th>
+                        <th class="py-3">Thời gian</th>
+                        <th class="py-3 text-center">Trạng thái</th>
+                        <th class="text-end pe-4 py-3">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    @if (Model != null && Model.Items != null && Model.Items.Any())
+                    {
+                        foreach (var report in Model.Items)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="bg-danger bg-opacity-10 text-danger rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                            <i class="bi bi-person-x-fill"></i>
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold text-dark mb-0">@report.ReportedUserName</div>
+                                            <small class="text-muted opacity-75">ID: #@report.ReportedUserId</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-medium text-secondary"><i class="bi bi-person me-1"></i>@report.ReporterName</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark border px-2.5 py-1.5 rounded-pill fw-normal" style="font-size: 0.82rem;">
+                                        @report.Reason
+                                    </span>
+                                </td>
+                                <td class="small text-muted">
+                                    @(report.CreatedOn != DateTime.MinValue ? report.CreatedOn.ToString("dd/MM/yyyy HH:mm") : "Vừa xong")
+                                </td>
+                                <td class="text-center">
+                                    @if (report.Status == ReportStatus.PENDING)
+                                    {
+                                        <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
+                                            <i class="bi bi-clock-history me-1"></i>Chờ xử lý
+                                        </span>
+                                    }
+                                    else if (report.Status == ReportStatus.REVIEWING)
+                                    {
+                                        <span class="badge bg-info text-white px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
+                                            <i class="bi bi-search me-1"></i>Đang xem xét
+                                        </span>
+                                    }
+                                    else if (report.Status == ReportStatus.RESOLVED)
+                                    {
+                                        <span class="badge bg-success text-white px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
+                                            <i class="bi bi-check-circle me-1"></i>Đã giải quyết
+                                        </span>
+                                    }
+                                    else if (report.Status == ReportStatus.REJECTED)
+                                    {
+                                        <span class="badge bg-secondary text-white px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
+                                            <i class="bi bi-x-circle me-1"></i>Đã từ chối
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <button class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-none fw-medium" type="button" data-bs-toggle="modal" data-bs-target="#reportModal-@report.Id">
+                                        <i class="bi bi-eye me-1"></i> Xử lý
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Modal for this report (Bootstrap 5) -->
+                            <div class="modal fade" id="reportModal-@report.Id" tabindex="-1" aria-labelledby="reportModalLabel-@report.Id" aria-hidden="true">
+                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                    <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden text-start">
+                                        <div class="modal-header bg-light border-bottom-0 pb-0">
+                                            <h5 class="modal-title fw-bold text-dark" id="reportModalLabel-@report.Id">
+                                                <i class="bi bi-info-circle-fill text-primary me-2"></i>Chi tiết báo cáo #@report.Id
+                                            </h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-md-6">
+                                                    <div class="p-3 bg-light rounded-3">
+                                                        <small class="text-muted d-block mb-1">Người gửi báo cáo</small>
+                                                        <strong class="text-dark"><i class="bi bi-person me-1"></i>@report.ReporterName</strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="p-3 bg-light rounded-3">
+                                                        <small class="text-muted d-block mb-1">Tài khoản bị báo cáo</small>
+                                                        <strong class="text-danger"><i class="bi bi-person-x me-1"></i>@report.ReportedUserName</strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="p-3 bg-light rounded-3">
+                                                        <small class="text-muted d-block mb-1">Lý do báo cáo</small>
+                                                        <strong class="text-dark">@report.Reason</strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="p-3 bg-light rounded-3">
+                                                        <small class="text-muted d-block mb-1">Thời gian gửi</small>
+                                                        <strong class="text-dark">@(report.CreatedOn != DateTime.MinValue ? report.CreatedOn.ToString("dd/MM/yyyy HH:mm") : "---")</strong>
+                                                    </div>
+                                                </div>
+                                                <div class="col-12">
+                                                    <div class="p-3 bg-light rounded-3">
+                                                        <small class="text-muted d-block mb-1">Mô tả chi tiết sự việc</small>
+                                                        <p class="mb-0 text-dark" style="white-space: pre-line;">
+                                                            @(!string.IsNullOrWhiteSpace(report.Description) ? report.Description : "Không có mô tả chi tiết.")
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                @if (report.ResolvedAt.HasValue)
+                                                {
+                                                    <div class="col-md-6">
+                                                        <div class="p-3 bg-success bg-opacity-10 rounded-3">
+                                                            <small class="text-success d-block mb-1">Thời gian giải quyết</small>
+                                                            <strong class="text-success">@report.ResolvedAt.Value.ToString("dd/MM/yyyy HH:mm")</strong>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-md-6">
+                                                        <div class="p-3 bg-success bg-opacity-10 rounded-3">
+                                                            <small class="text-success d-block mb-1">Người xử lý</small>
+                                                            <strong class="text-success">@(report.ResolverName ?? "Admin")</strong>
+                                                        </div>
+                                                    </div>
+                                                }
+                                            </div>
+                                            
+                                            <hr class="my-4" />
+                                            
+                                            <form action="/admin/reports/@report.Id/status" method="post">
+                                                <input type="hidden" name="returnUrl" value="/admin/report-list@(currentStatus.HasValue ? "?status=" + (int)currentStatus : "")" />
+                                                
+                                                <div class="mb-4">
+                                                    <label class="form-label fw-bold text-dark">Cập nhật trạng thái xử lý:</label>
+                                                    <select class="form-select rounded-3" name="newStatus">
+                                                        <option value="1" selected="@(report.Status == ReportStatus.PENDING)">Chờ xử lý (Pending)</option>
+                                                        <option value="2" selected="@(report.Status == ReportStatus.REVIEWING)">Đang xem xét (Reviewing)</option>
+                                                        <option value="3" selected="@(report.Status == ReportStatus.RESOLVED)">Đã giải quyết (Resolved)</option>
+                                                        <option value="4" selected="@(report.Status == ReportStatus.REJECTED)">Đã từ chối (Rejected)</option>
+                                                    </select>
+                                                </div>
+                                                
+                                                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-2">
+                                                    <button type="button" class="btn btn-outline-danger rounded-pill px-3" onclick="deactivateUserFromReport(@report.ReportedUserId, '@report.ReportedUserName')">
+                                                        <i class="bi bi-person-slash me-1"></i>Khóa tài khoản bị báo cáo
+                                                    </button>
+
+                                                    <div class="d-flex gap-2">
+                                                        <button type="button" class="btn btn-light rounded-pill px-4 border" data-bs-dismiss="modal">Đóng</button>
+                                                        <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Lưu thay đổi</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+
+                                            <!-- Hidden form for user deactivation -->
+                                            <form id="deactivateForm-@report.ReportedUserId" action="/admin/reports/deactivate-user/@report.ReportedUserId" method="post" style="display:none;">
+                                                <input type="hidden" name="returnUrl" value="/admin/report-list@(currentStatus.HasValue ? "?status=" + (int)currentStatus : "")" />
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                                Không tìm thấy báo cáo vi phạm nào phù hợp với trạng thái đã chọn.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @if (Model != null && Model.Items != null && Model.Items.Any())
+    {
+        <div class="mt-4">
+            @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model)
+        </div>
+    }
+</div>
+
+<script>
+    function deactivateUserFromReport(userId, userName) {
+        if (confirm('Bạn có chắc chắn muốn KHÓA / VÔ HIỆU HÓA tài khoản [' + userName + '] bị báo cáo không?')) {
+            var form = document.getElementById('deactivateForm-' + userId);
+            if (form) form.submit();
+        }
+    }
+</script>

@@ -1,0 +1,8 @@
+@await Html.PartialAsync("Nav/_Nav",
+    new List<NavViewModel>{
+        new(){Controller = "Freelancer", Action = "Dashboard", Title = "Bảng điều khiển"},
+        new(){Controller = "Jobs", Action = "Index", Title = "Tìm việc làm"},
+        new(){Controller = "Freelancer", Action = "MyJobs", Title = "Quản lý công việc"},
+        new(){Controller = "Freelancer", Action = "Statistical", Title = "Thống kê"},
+    }
+)

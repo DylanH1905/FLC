@@ -1,0 +1,248 @@
+@model List<BusinessObjects.DTOs.EmployerApplicationDto>
+@{
+    ViewBag.Title = "Quản lý đơn ứng tuyển";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 my-4" style="font-family: 'Inter', sans-serif;">
+    <div class="fl-settings-wrapper shadow-sm">
+        @await Html.PartialAsync("_EmployerSidebar", "Applications")
+
+        <div class="fl-settings-content">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-person me-2 text-primary"></i>Quản lý Đơn Ứng Tuyển</h4>
+                    <p class="text-muted mb-0 small">Quản lý và duyệt hồ sơ Freelancer ứng tuyển dự án của bạn</p>
+                </div>
+            </div>
+
+    <div class="card shadow-sm border-0 rounded-3 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="ps-4">Tên Freelancer</th>
+                        <th>Dự án ứng tuyển</th>
+                        <th>Ngày nộp</th>
+                        <th>Trạng thái</th>
+                        <th>Thư giới thiệu</th>
+                        <th>CV</th>
+                        <th class="text-end pe-4">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var app in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <a href="/employer/freelancer-profile/@app.FreelancerProfileId" class="fw-bold text-primary">@app.FreelancerName</a>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">@app.JobTitle</div>
+                                </td>
+                                <td>@app.AppliedAt.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    @if (app.Status == "PENDING")
+                                    {
+                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Đang chờ</span>
+                                    }
+                                    else if (app.Status == "ACCEPTED" || app.Status == "IN_PROGRESS")
+                                    {
+                                        <span class="badge bg-info px-3 py-2 rounded-pill">Đang thực hiện</span>
+                                    }
+                                    else if (app.Status == "COMPLETED")
+                                    {
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">Hoàn thành</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">Từ chối</span>
+                                    }
+                                </td>
+                                 <td>
+                                     <button class="btn btn-sm btn-light text-dark rounded-pill px-2.5 py-1 border shadow-none" 
+                                             onclick="showCoverLetter('@app.FreelancerName', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(app.CoverLetter))', '@(app.CvUrl ?? "")')">
+                                         <i class="bi bi-file-earmark-text text-primary me-1"></i>Xem thư
+                                     </button>
+                                 </td>
+                                 <td>
+                                     @if (!string.IsNullOrEmpty(app.CvUrl))
+                                     {
+                                         <a href="@app.CvUrl" target="_blank" class="btn btn-sm btn-light text-primary rounded-pill px-2.5 py-1 border shadow-none">
+                                             <i class="bi bi-file-earmark-arrow-down me-1"></i>Tải CV
+                                         </a>
+                                     }
+                                     else
+                                     {
+                                         <span class="text-muted opacity-50 small">Không có</span>
+                                     }
+                                 </td>
+                                 <td class="text-end pe-4">
+                                     <div class="d-inline-flex align-items-center gap-1.5 justify-content-end">
+                                         @if (app.Status == "PENDING")
+                                         {
+                                             <form asp-action="Approve" method="post" class="d-inline">
+                                                 <input type="hidden" name="id" value="@app.Id" />
+                                                 <input type="hidden" name="status" value="2" />
+                                                 <button type="submit" class="btn btn-sm btn-success rounded-pill px-2.5 py-1 shadow-none">
+                                                     <i class="bi bi-check-lg me-1"></i>Nhận
+                                                 </button>
+                                             </form>
+                                             <form asp-action="Approve" method="post" class="d-inline">
+                                                 <input type="hidden" name="id" value="@app.Id" />
+                                                 <input type="hidden" name="status" value="3" />
+                                                 <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 shadow-none">
+                                                     <i class="bi bi-x-lg me-1"></i>Từ chối
+                                                 </button>
+                                             </form>
+                                         }
+                                         else if (app.Status == "ACCEPTED" || app.Status == "IN_PROGRESS")
+                                         {
+                                             <form asp-action="Complete" method="post" class="d-inline">
+                                                 <input type="hidden" name="id" value="@app.Id" />
+                                                 <button type="submit" class="btn btn-sm btn-primary rounded-pill px-2.5 py-1 shadow-none"
+                                                         onclick="return confirm('Xác nhận hoàn thành dự án? Tiền từ ví của bạn sẽ được chuyển cho Freelancer (sau khi khấu trừ 10% hoa hồng hệ thống).')">
+                                                     <i class="bi bi-check-circle me-1"></i>Hoàn thành
+                                                 </button>
+                                             </form>
+                                         }
+                                         else if (app.Status == "COMPLETED")
+                                         {
+                                             if (!app.IsReviewed)
+                                             {
+                                                 <button class="btn btn-sm btn-warning text-dark rounded-pill px-2.5 py-1 fw-medium shadow-none" onclick="openReviewModal(@app.FreelancerProfileId, '@app.FreelancerName')">
+                                                     <i class="bi bi-star-fill me-1"></i>Đánh giá
+                                                 </button>
+                                             }
+                                             else
+                                             {
+                                                 <span class="text-muted small me-1">Đã đánh giá</span>
+                                             }
+                                         }
+                                         else
+                                         {
+                                             <span class="text-muted small me-1">Đã hoàn tất</span>
+                                         }
+                                         
+                                         <button type="button" class="btn btn-sm btn-outline-danger rounded-circle p-0 d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" onclick="openReportFreelancerModal(@app.FreelancerProfileId)" title="Báo cáo vi phạm ứng viên này">
+                                             <i class="bi bi-flag-fill" style="font-size: 0.75rem;"></i>
+                                         </button>
+                                     </div>
+                                 </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
+                                Chưa có đơn ứng tuyển nào được nộp cho các dự án của bạn.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+    </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xem Cover Letter -->
+<div class="modal fade" id="coverLetterModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold" id="modalTitle">Thư giới thiệu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="modalCvLink" class="mb-3 d-none">
+                    <label class="fw-bold text-muted small mb-1">CV đính kèm:</label>
+                    <div>
+                        <a id="modalCvAnchor" href="#" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-file-earmark-arrow-down me-1"></i> Tải CV
+                        </a>
+                    </div>
+                </div>
+                <label class="fw-bold text-muted small mb-1">Thư giới thiệu:</label>
+                <div id="modalBody" style="white-space: pre-line; line-height: 1.6;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Review Modal -->
+<div class="modal fade" id="reviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="CreateReview" asp-controller="Employer" method="post">
+                <div class="modal-header">
+                    <h5 class="modal-title">Đánh giá Freelancer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="RevieweeId" id="revieweeId" />
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Freelancer</label>
+                        <p id="revieweeName" class="form-control-plaintext"></p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Số sao (1-5)</label>
+                        <select name="Rating" class="form-select" required>
+                            <option value="5" selected>5 ⭐⭐⭐⭐⭐ (Xuất sắc)</option>
+                            <option value="4">4 ⭐⭐⭐⭐ (Tốt)</option>
+                            <option value="3">3 ⭐⭐⭐ (Khá)</option>
+                            <option value="2">2 ⭐⭐ (Trung bình)</option>
+                            <option value="1">1 ⭐ (Kém)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Nhận xét chi tiết</label>
+                        <textarea name="Comment" class="form-control" rows="3" required placeholder="Nhập cảm nhận của bạn về chất lượng công việc của Freelancer này..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function showCoverLetter(name, content, cvUrl) {
+            document.getElementById('modalTitle').innerText = 'Hồ sơ ứng tuyển của ' + name;
+            document.getElementById('modalBody').innerText = content;
+
+            var cvLinkDiv = document.getElementById('modalCvLink');
+            var cvAnchor = document.getElementById('modalCvAnchor');
+            if (cvUrl && cvUrl.trim() !== '') {
+                cvAnchor.href = cvUrl;
+                cvLinkDiv.classList.remove('d-none');
+            } else {
+                cvLinkDiv.classList.add('d-none');
+            }
+
+            var myModal = new bootstrap.Modal(document.getElementById('coverLetterModal'));
+            myModal.show();
+        }
+
+        function openReviewModal(freelancerId, name) {
+            document.getElementById('revieweeId').value = freelancerId;
+            document.getElementById('revieweeName').textContent = name;
+            var modal = new bootstrap.Modal(document.getElementById('reviewModal'));
+            modal.show();
+        }
+    </script>
+}
+
+<partial name="Components/_ReportFreelancerModal" />
+<partial name="Components/_ReviewModal" />

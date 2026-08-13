@@ -1,0 +1,25 @@
+@await Html.PartialAsync("Nav/_Nav",
+new List<NavViewModel>
+{
+    new()
+    {
+        Controller = "Employer",
+        Action = "Dashboard",
+        Title = "Bảng điều khiển",
+        Icon = "fa-home"
+    },
+    new()
+    {
+        Controller = "Employer",
+        Action = "MyJobs",
+        Title = "Công việc",
+        Icon = "fa-briefcase"
+    },
+    new()
+    {
+        Controller = "Employer",
+        Action = "PersonalInfo",
+        Title = "Hồ sơ công ty",
+        Icon = "fa-building"
+    }
+})

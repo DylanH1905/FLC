@@ -1,0 +1,211 @@
+@model Client.Models.Users.ListUsersViewModel
+
+@{
+    ViewData["Title"] = "Quản lý người dùng";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
+    <!-- Page Title & Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold text-dark mb-1">
+                <i class="bi bi-people-fill text-primary me-2"></i>Quản lý người dùng
+            </h3>
+            <p class="text-muted small mb-0">Quản lý danh sách tài khoản người dùng và phân quyền hệ thống</p>
+        </div>
+    </div>
+
+    <!-- Filter Section Card -->
+    <div class="bg-white rounded-4 shadow-sm p-4 border-0 mb-4">
+        <form method="get">
+            <div class="row g-3">
+                <!-- Keyword Filter -->
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label text-dark fw-medium small mb-1">Từ khóa tìm kiếm</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                        <input asp-for="Filter.Keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm theo tên hoặc email..." />
+                    </div>
+                </div>
+
+                <!-- Role Filter -->
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label text-dark fw-medium small mb-1">Vai trò</label>
+                    <select name="RoleIds" class="form-select bg-light border rounded-3">
+                        <option value="">Tất cả vai trò</option>
+                        @if (ViewBag.Roles != null)
+                        {
+                            foreach (var role in (IEnumerable<SelectListItem>)ViewBag.Roles)
+                            {
+                                bool isSelected = Model.Filter.RoleIds != null && Model.Filter.RoleIds.Contains(int.Parse(role.Value));
+                                <option value="@role.Value" selected="@isSelected">@role.Text</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <!-- Status Filter -->
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label text-dark fw-medium small mb-1">Trạng thái tài khoản</label>
+                    <select asp-for="Filter.Status" class="form-select bg-light border rounded-3">
+                        <option value="">Tất cả trạng thái</option>
+                        <option value="1">Hoạt động (Active)</option>
+                        <option value="0">Vô hiệu hóa (Inactive)</option>
+                    </select>
+                </div>
+
+                <!-- Sort Filter -->
+                <div class="col-lg-3 col-md-6">
+                    <label class="form-label text-dark fw-medium small mb-1">Sắp xếp theo</label>
+                    <select asp-for="Filter.SortBy" class="form-select bg-light border rounded-3">
+                        <option value="id_desc">ID (Cao &rarr; Thấp)</option>
+                        <option value="id_asc">ID (Thấp &rarr; Cao)</option>
+                        <option value="name_asc">Tên (A &rarr; Z)</option>
+                        <option value="name_desc">Tên (Z &rarr; A)</option>
+                        <option value="CreatedAt">Ngày tạo (Mới nhất)</option>
+                        <option value="Email">Địa chỉ Email</option>
+                    </select>
+                </div>
+
+                <!-- Created From Date -->
+                <div class="col-md-3">
+                    <label class="form-label text-dark fw-medium small mb-1">Từ ngày tạo</label>
+                    <input asp-for="Filter.CreatedFrom" type="date" class="form-control bg-light border rounded-3" />
+                </div>
+
+                <!-- Created To Date -->
+                <div class="col-md-3">
+                    <label class="form-label text-dark fw-medium small mb-1">Đến ngày tạo</label>
+                    <input asp-for="Filter.CreatedTo" type="date" class="form-control bg-light border rounded-3" />
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="col-md-6 d-flex align-items-end justify-content-end gap-2 pt-2 pt-md-0">
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-medium shadow-sm">
+                        <i class="bi bi-funnel me-1"></i> Lọc kết quả
+                    </button>
+                    @if (Model.HasFilter())
+                    {
+                        <a href="/users" class="btn btn-light border text-secondary rounded-pill px-3 fw-medium">
+                            <i class="bi bi-arrow-counterclockwise me-1"></i> Xóa bộ lọc
+                        </a>
+                    }
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Data Table Card -->
+    <div class="bg-white rounded-4 shadow-sm p-4 border-0">
+        @if (!Model.Users.Items.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-person-x text-muted opacity-50" style="font-size: 3.5rem;"></i>
+                <h5 class="fw-bold text-dark mt-3 mb-1">Không tìm thấy người dùng nào</h5>
+                <p class="text-muted small mb-3">Vui lòng thử điều chỉnh lại từ khóa hoặc các tiêu chí tìm kiếm</p>
+                @if (Model.HasFilter())
+                {
+                    <a href="/users" class="btn btn-sm btn-outline-primary rounded-pill px-4">Xóa lọc dữ liệu</a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
+                <span class="text-muted small">
+                    Tổng số: <strong class="text-dark">@Model.Users.TotalItems</strong> tài khoản người dùng
+                </span>
+            </div>
+
+            <div class="table-responsive" style="min-height: 250px;">
+                <table class="table align-middle table-hover mb-0" style="font-size: 0.95rem;">
+                    <thead class="table-light border-bottom">
+                        <tr class="text-secondary small fw-bold">
+                            <th width="80" class="text-center">ID</th>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th width="170">Vai trò</th>
+                            <th width="150" class="text-center">Trạng thái</th>
+                            <th width="140">Ngày tạo</th>
+                            <th width="100" class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-top-0">
+                        @foreach (var item in Model.Users.Items)
+                        {
+                            var roleBadgeClass = item.Role switch {
+                                "ADMIN" or "SYSTEM_ADMIN" => "bg-danger-subtle text-danger border border-danger-subtle",
+                                "EMPLOYER" => "bg-primary-subtle text-primary border border-primary-subtle",
+                                "FREELANCER" => "bg-success-subtle text-success border border-success-subtle",
+                                "FINANCE_MANAGER" => "bg-warning-subtle text-warning-emphasis border border-warning-subtle",
+                                _ => "bg-secondary-subtle text-secondary border border-secondary-subtle"
+                            };
+
+                            <tr>
+                                <td class="text-center text-muted fw-semibold">#@item.Id</td>
+                                <td>
+                                    <span class="fw-bold text-dark">@item.Name</span>
+                                </td>
+                                <td class="text-secondary">@item.Email</td>
+                                <td>
+                                    <span class="badge rounded-pill px-3 py-1.5 fw-semibold @roleBadgeClass" style="font-size: 0.8rem;">
+                                        @item.Role
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.Status == 1)
+                                    {
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3 py-1.5 fw-semibold" style="font-size: 0.8rem;">
+                                            <i class="bi bi-check-circle-fill me-1"></i> Hoạt động
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3 py-1.5 fw-semibold" style="font-size: 0.8rem;">
+                                            <i class="bi bi-slash-circle-fill me-1"></i> Vô hiệu hóa
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-secondary small">@item.CreatedAt.ToString("dd/MM/yyyy")</td>
+                                <td class="text-center">
+                                    @{
+                                        var isDeactivate = item.Status == 1;
+                                        var actions = new List<ActionItemViewModel> {
+                                            new() {
+                                                Title = "Xem chi tiết",
+                                                Icon = "bi-eye",
+                                                Url = Url.Action("Detail", new { id = item.Id })
+                                            },
+                                            new() {
+                                                Title = isDeactivate ? "Khóa tài khoản" : "Mở khóa tài khoản",
+                                                Icon = isDeactivate ? "bi-lock text-danger" : "bi-unlock text-success",
+                                                CssClass = isDeactivate ? "text-danger" : "text-success",
+                                                AjaxUrl = Url.Action(isDeactivate ? "deactivate" : "activate", "Users", new { id = item.Id }),
+                                                ConfirmMessage = isDeactivate ? "Xác nhận khóa tài khoản?" : "Xác nhận mở khóa tài khoản?",
+                                                ExtraMessage = isDeactivate ? $"Tài khoản {item.Name} ({item.Email}) sẽ bị tạm khóa." : $"Tài khoản {item.Name} ({item.Email}) sẽ được kích hoạt lại.",
+                                                ConfirmIcon = isDeactivate ? "warning" : "question",
+                                                ConfirmBtnText = isDeactivate ? "Khóa tài khoản" : "Mở khóa",
+                                                ConfirmBtnClass = isDeactivate ? "btn btn-danger" : "btn btn-success",
+                                                Handle = "reloadPage"
+                                            }
+                                        };
+                                    }
+                                    @await Component.InvokeAsync("ActionDropdown", new { actions = actions })
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="mt-4">
+                @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model.Users)
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/pages/admin/users-management.js"></script>
+}

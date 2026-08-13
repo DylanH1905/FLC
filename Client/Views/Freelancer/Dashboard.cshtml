@@ -1,0 +1,162 @@
+@using BusinessObjects.Enums
+@model Client.Models.Freelancer.FreelancerDashboardViewModel
+@{
+    ViewBag.Title = "Bảng điều khiển";
+    Layout = "_Layout";
+}
+
+<div class="container py-5 dashboard-container">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold text-dark mb-1">Bảng điều khiển</h2>
+            <p class="text-muted mb-0">Tổng quan hoạt động và cơ hội việc làm dành cho bạn.</p>
+        </div>
+        <div>
+            <a href="/freelancer/jobs" class="btn btn-primary px-4 py-2" style="border-radius: 8px; font-weight: 500;">
+                <i class="bi bi-search me-2"></i> Tìm thêm việc làm
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card earnings">
+                <div class="stat-icon earnings">
+                    <i class="bi bi-wallet2"></i>
+                </div>
+                <div class="stat-value">@Model.TotalEarnings.ToString("N0") VNĐ</div>
+                <div class="stat-label">Tổng thu nhập</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card total">
+                <div class="stat-icon total">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+                <div class="stat-value">@Model.TotalApplications</div>
+                <div class="stat-label">Tổng đơn đã nộp</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card pending">
+                <div class="stat-icon pending">
+                    <i class="bi bi-hourglass-split"></i>
+                </div>
+                <div class="stat-value">@Model.PendingApplications</div>
+                <div class="stat-label">Đơn đang chờ duyệt</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card accepted">
+                <div class="stat-icon accepted">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-value">@Model.AcceptedApplications</div>
+                <div class="stat-label">Dự án đã nhận</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Applications -->
+        <div class="col-lg-6">
+            <div class="section-card">
+                <div class="section-title">
+                    <i class="bi bi-clock-history text-primary"></i> Đơn ứng tuyển gần đây
+                </div>
+                
+                @if (Model.RecentApplications != null && Model.RecentApplications.Any())
+                {
+                    <div class="list-wrapper">
+                        @foreach (var app in Model.RecentApplications)
+                        {
+                            <div class="app-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <a href="/freelancer/jobs/@app.JobId" class="text-decoration-none fw-bold text-dark d-block mb-1">@app.JobTitle</a>
+                                    <div class="text-muted small">
+                                        <i class="bi bi-building me-1"></i> @app.CompanyName • Ngày nộp @app.AppliedAt.ToString("dd/MM/yyyy")
+                                    </div>
+                                </div>
+                                <div>
+                                    @if (app.Status == ApplicationStatus.PENDING)
+                                    {
+                                        <span class="badge-status bg-warning text-dark">Chờ duyệt</span>
+                                    }
+                                    else if (app.Status == ApplicationStatus.ACCEPTED)
+                                    {
+                                        <span class="badge-status bg-success text-white">Đã duyệt</span>
+                                    }
+                                    else if (app.Status == ApplicationStatus.REJECTED)
+                                    {
+                                        <span class="badge-status bg-danger text-white">Từ chối</span>
+                                    }
+                                    else if (app.Status == ApplicationStatus.CANCELLED)
+                                    {
+                                        <span class="badge-status bg-secondary text-white">Đã hủy</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                    <div class="mt-4 text-center">
+                        <a href="/freelancer/applications" class="text-primary text-decoration-none fw-500">Xem tất cả đơn ứng tuyển <i class="bi bi-arrow-right"></i></a>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <img src="/image/empty-state.svg" alt="No applications" style="height: 100px; opacity: 0.5;" class="mb-3" onerror="this.style.display='none'">
+                        <p class="text-muted">Bạn chưa nộp đơn ứng tuyển cho dự án nào.</p>
+                        <a href="/freelancer/jobs" class="btn btn-outline-primary btn-sm mt-2">Duyệt dự án ngay</a>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Recommended Jobs -->
+        <div class="col-lg-6">
+            <div class="section-card">
+                <div class="section-title">
+                    <i class="bi bi-stars text-warning"></i> Gợi ý dự án phù hợp
+                </div>
+                
+                @if (Model.RecommendedJobs != null && Model.RecommendedJobs.Any())
+                {
+                    <div class="list-wrapper">
+                        @foreach (var job in Model.RecommendedJobs)
+                        {
+                            <div class="job-item">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <a href="/freelancer/jobs/@job.Id" class="text-decoration-none fw-bold text-dark fs-5">@job.Title</a>
+                                    <span class="fw-bold text-primary">@job.Budget.ToString("N0") VNĐ</span>
+                                </div>
+                                <div class="text-muted small mb-2">
+                                    <i class="bi bi-building me-1"></i> @job.CompanyName • <i class="bi bi-calendar-event ms-2 me-1"></i> Hạn nộp: @job.Deadline?.ToString("dd/MM/yyyy")
+                                </div>
+                                <div class="d-flex gap-2 flex-wrap">
+                                    @foreach (var skill in job.Skills.Take(3))
+                                    {
+                                        <span class="badge bg-light text-dark border">@skill</span>
+                                    }
+                                    @if (job.Skills.Count > 3)
+                                    {
+                                        <span class="badge bg-light text-dark border">+@(job.Skills.Count - 3)</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <p class="text-muted mb-2">Chưa có gợi ý phù hợp nào lúc này.</p>
+                        <p class="small text-muted">Cập nhật kỹ năng hồ sơ của bạn để có sự kết hợp tốt hơn.</p>
+                        <a href="/freelancer/cv-portfolio" class="btn btn-outline-primary btn-sm mt-2">Cập nhật kỹ năng</a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

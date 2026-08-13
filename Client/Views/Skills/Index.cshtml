@@ -1,0 +1,230 @@
+@inject IUserService CurrentUser
+@model Client.Models.Skills.ListSkillsViewModel
+
+@{
+    ViewBag.Title = "Quản lý kỹ năng";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-tools text-primary me-2"></i>Quản lý kỹ năng
+            </h4>
+            <p class="text-muted small mb-0">Quản trị danh sách kỹ năng chuyên môn được sử dụng bởi Freelancer và Tin tuyển dụng</p>
+        </div>
+        <button class="btn btn-primary rounded-pill px-3 py-2 fw-medium shadow-sm d-flex align-items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#addSkill">
+            <i class="bi bi-plus-circle"></i> Thêm kỹ năng mới
+        </button>
+    </div>
+
+    <!-- Search Form -->
+    <div class="bg-white rounded-4 shadow-sm p-3 border-0 mb-4">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input asp-for="Filter.Keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm kiếm kỹ năng theo tên..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select asp-for="Filter.SortBy" class="form-select bg-light border rounded-3" onchange="this.form.submit()">
+                    <option value="id_desc">ID (Cao &rarr; Thấp)</option>
+                    <option value="id_asc">ID (Thấp &rarr; Cao)</option>
+                    <option value="name_asc">Tên (A &rarr; Z)</option>
+                    <option value="name_desc">Tên (Z &rarr; A)</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm">
+                    Lọc kỹ năng
+                </button>
+                @if (Model.HasFilter())
+                {
+                    <a asp-action="Index" class="btn btn-light border rounded-pill text-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Container -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
+                <thead class="table-light border-bottom">
+                    <tr class="text-secondary small fw-bold">
+                        <th class="ps-4 py-3" style="width: 15%;">Mã Kỹ năng (ID)</th>
+                        <th class="py-3" style="width: 60%;">Tên kỹ năng chuyên môn</th>
+                        <th class="text-end pe-4 py-3" style="width: 25%;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    @if (Model.Skills == null || Model.Skills.Items == null || !Model.Skills.Items.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center py-5 text-muted">
+                                <i class="bi bi-tools fs-1 d-block mb-2 opacity-50"></i>
+                                Không tìm thấy kỹ năng nào phù hợp.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model.Skills.Items)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="text-secondary font-monospace small">#@item.Id</span>
+                                </td>
+                                <td>
+                                    <span class="fw-bold text-dark">@item.Name</span>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button class="btn btn-sm btn-light border text-warning border-warning-subtle rounded-pill px-3"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editSkill"
+                                                data-skill-id="@item.Id"
+                                                data-skill-name="@item.Name">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </button>
+
+                                        <button class="btn btn-sm btn-light border text-danger border-danger-subtle rounded-pill px-3"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteSkill"
+                                                data-skill-id="@item.Id"
+                                                data-skill-name="@item.Name">
+                                            <i class="bi bi-trash3"></i> Xóa
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model.Skills != null && Model.Skills.TotalItems > Model.Skills.PageSize)
+        {
+            <div class="card-footer bg-white border-top p-3">
+                @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model.Skills)
+            </div>
+        }
+    </div>
+</div>
+
+<!-- ================================= MODALS ================================= -->
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="addSkill" tabindex="-1" aria-labelledby="addSkillLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Create" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom py-3">
+                <h5 class="modal-title fw-bold text-dark" id="addSkillLabel"><i class="bi bi-plus-circle text-primary me-2"></i>Thêm kỹ năng mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label for="newSkillName" class="form-label fw-semibold text-dark">Tên kỹ năng chuyên môn</label>
+                    <input type="text" class="form-control rounded-3" id="newSkillName" name="name" required 
+                           placeholder="Ví dụ: .NET Core, Angular, Python, Photoshop..." style="height: 46px;">
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-3 border-top-0">
+                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Thêm mới</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal fade" id="editSkill" tabindex="-1" aria-labelledby="editSkillLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Edit" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom py-3">
+                <h5 class="modal-title fw-bold text-dark" id="editSkillLabel"><i class="bi bi-pencil-square text-warning me-2"></i>Cập nhật kỹ năng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" name="id" id="editSkillId" />
+                <div class="mb-3">
+                    <label for="editSkillName" class="form-label fw-semibold text-dark">Tên kỹ năng chuyên môn</label>
+                    <input type="text" class="form-control rounded-3" id="editSkillName" name="name" required 
+                           placeholder="Nhập tên kỹ năng..." style="height: 46px;">
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-3 border-top-0">
+                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill px-4">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteSkill" tabindex="-1" aria-labelledby="deleteSkillLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Delete" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom py-3">
+                <h5 class="modal-title fw-bold text-danger" id="deleteSkillLabel"><i class="bi bi-trash3 text-danger me-2"></i>Xóa kỹ năng</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" name="id" id="deleteSkillId" />
+                <p class="mb-3">Bạn có chắc chắn muốn xóa kỹ năng <strong id="deleteSkillName" class="text-danger"></strong> khỏi hệ thống không?</p>
+                <div class="alert alert-warning mb-0 border-0 py-2 small rounded-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Lưu ý: Hành động này không thể hoàn tác!
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-3 border-top-0">
+                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-danger rounded-pill px-4">Xác nhận xóa</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var editModal = document.getElementById('editSkill');
+            if (editModal) {
+                editModal.addEventListener('show.bs.modal', function (event) {
+                    var button = event.relatedTarget;
+                    var id = button.getAttribute('data-skill-id');
+                    var name = button.getAttribute('data-skill-name');
+
+                    var modalIdInput = editModal.querySelector('#editSkillId');
+                    var modalNameInput = editModal.querySelector('#editSkillName');
+
+                    modalIdInput.value = id;
+                    modalNameInput.value = name;
+                });
+            }
+
+            var deleteModal = document.getElementById('deleteSkill');
+            if (deleteModal) {
+                deleteModal.addEventListener('show.bs.modal', function (event) {
+                    var button = event.relatedTarget;
+                    var id = button.getAttribute('data-skill-id');
+                    var name = button.getAttribute('data-skill-name');
+
+                    var modalIdInput = deleteModal.querySelector('#deleteSkillId');
+                    var modalNameText = deleteModal.querySelector('#deleteSkillName');
+
+                    modalIdInput.value = id;
+                    modalNameText.textContent = name;
+                });
+            }
+        });
+    </script>
+}

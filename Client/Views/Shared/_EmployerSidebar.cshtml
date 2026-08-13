@@ -1,0 +1,35 @@
+@model string
+@{
+    string activeTab = Model ?? "";
+}
+
+<div class="fl-settings-sidebar">
+    <div class="fl-sidebar-header">Quản lý tài khoản</div>
+    <ul class="fl-sidebar-nav">
+        <li>
+            <a href="/employer/personal-info" class="fl-sidebar-link @(activeTab == "PersonalInfo" ? "active" : "")">
+                <i class="bi bi-building me-2"></i>Thông tin công ty
+            </a>
+        </li>
+        <li>
+            <a href="/employer/jobs" class="fl-sidebar-link @(activeTab == "MyJobs" ? "active" : "")">
+                <i class="bi bi-briefcase me-2"></i>Dự án của tôi
+            </a>
+        </li>
+        <li>
+            <a href="/employer/applications" class="fl-sidebar-link @(activeTab == "Applications" ? "active" : "")">
+                <i class="bi bi-file-earmark-person me-2"></i>Đơn ứng tuyển
+            </a>
+        </li>
+        <li>
+            <a href="/employer/transactions" class="fl-sidebar-link @(activeTab == "Transactions" ? "active" : "")">
+                <i class="bi bi-clock-history me-2"></i>Lịch sử giao dịch
+            </a>
+        </li>
+        <li>
+            <a href="/employer/change-password" class="fl-sidebar-link @(activeTab == "ChangePassword" ? "active" : "")">
+                <i class="bi bi-shield-lock me-2"></i>Đổi mật khẩu
+            </a>
+        </li>
+    </ul>
+</div>

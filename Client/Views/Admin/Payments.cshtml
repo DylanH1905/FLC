@@ -1,0 +1,174 @@
+@using BusinessObjects.Common
+@using BusinessObjects.DTOs
+@model PaginateResult<AdminPaymentDto>
+
+@{
+    ViewBag.Title = "Lịch sử thanh toán hệ thống";
+    Layout = "_Layout";
+    var keyword = ViewData["Keyword"] as string;
+    
+    decimal totalVolume = Model?.Items?.Sum(p => p.Amount) ?? 0;
+    decimal totalPaidVolume = Model?.Items?.Where(p => p.Status.Equals("PAID", StringComparison.OrdinalIgnoreCase) || p.Status.Equals("SUCCESS", StringComparison.OrdinalIgnoreCase)).Sum(p => p.Amount) ?? 0;
+    decimal systemCommissionRevenue = totalPaidVolume * 0.10m; // 10% phí hoa hồng trung gian hệ thống
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-credit-card-2-front text-primary me-2"></i>Lịch sử thanh toán hệ thống
+            </h4>
+            <p class="text-muted small mb-0">Theo dõi tất cả các giao dịch thanh toán dự án và doanh thu phí hoa hồng trung gian (10%) giữa Employer và Freelancer</p>
+        </div>
+    </div>
+
+    <!-- Stat Summary Cards (Minimalist Cards) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="bg-white rounded-4 p-3 border shadow-2xs">
+                <small class="text-muted d-block mb-1">Tổng giá trị giao dịch</small>
+                <h4 class="fw-bold text-dark mb-0">@totalVolume.ToString("N0") <span class="fs-6 text-muted font-monospace">VNĐ</span></h4>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="bg-white rounded-4 p-3 border shadow-2xs">
+                <small class="text-muted d-block mb-1">Tổng số giao dịch</small>
+                <h4 class="fw-bold text-dark mb-0">@(Model?.TotalItems ?? 0) <span class="fs-6 text-muted font-monospace">lượt</span></h4>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="bg-white rounded-4 p-3 border shadow-2xs">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <small class="text-muted">Doanh thu hệ thống nhận được</small>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small fw-normal" style="font-size: 0.75rem;">Phí 10%</span>
+                </div>
+                <h4 class="fw-bold text-success mb-0">@systemCommissionRevenue.ToString("N0") <span class="fs-6 text-muted font-monospace">VNĐ</span></h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Form (Minimalist Input Bar) -->
+    <div class="bg-white rounded-4 shadow-sm p-3 border-0 mb-4">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-10">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="keyword" value="@keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm kiếm theo mã giao dịch, tên công việc, nhà tuyển dụng hoặc freelancer..." />
+                </div>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm">
+                    Lọc dữ liệu
+                </button>
+                @if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    <a href="/admin/payments" class="btn btn-light border rounded-pill text-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <!-- Minimalist Table Container -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
+                <thead class="table-light border-bottom">
+                    <tr class="text-secondary small fw-bold">
+                        <th class="ps-4 py-3">Mã giao dịch</th>
+                        <th class="py-3">Công việc</th>
+                        <th class="py-3">Nhà tuyển dụng</th>
+                        <th class="py-3">Freelancer</th>
+                        <th class="py-3">Số tiền dự án</th>
+                        <th class="py-3">Phí hoa hồng (10%)</th>
+                        <th class="py-3 text-center">Phương thức</th>
+                        <th class="py-3">Thời gian</th>
+                        <th class="text-end pe-4 py-3">Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    @if (Model != null && Model.Items != null && Model.Items.Any())
+                    {
+                        @foreach (var payment in Model.Items)
+                        {
+                            decimal commissionFee = payment.Amount * 0.10m;
+                            <tr>
+                                <td class="ps-4">
+                                    <code class="text-primary bg-primary bg-opacity-10 px-2 py-1 rounded small fw-bold" title="@payment.TransactionCode">
+                                        #@(payment.TransactionCode.Length > 12 ? payment.TransactionCode.Substring(0, 12) + "..." : payment.TransactionCode)
+                                    </code>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@payment.JobTitle</div>
+                                </td>
+                                <td>
+                                    <span class="text-secondary small">@payment.EmployerName</span>
+                                </td>
+                                <td>
+                                    <span class="text-secondary small">@payment.FreelancerName</span>
+                                </td>
+                                <td class="fw-bold text-dark">
+                                    @payment.Amount.ToString("N0") đ
+                                </td>
+                                <td class="fw-bold text-success">
+                                    +@commissionFee.ToString("N0") đ
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-secondary border px-2.5 py-1 rounded-pill fw-normal small">
+                                        @payment.PaymentMethod
+                                    </span>
+                                </td>
+                                <td class="small text-muted">
+                                    <div>Tạo: @payment.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                                    @if (payment.PaidAt.HasValue)
+                                    {
+                                        <div class="text-success">TT: @payment.PaidAt.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    @if (payment.Status.Equals("PAID", StringComparison.OrdinalIgnoreCase) || payment.Status.Equals("SUCCESS", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Đã thanh toán
+                                        </span>
+                                    }
+                                    else if (payment.Status.Equals("FAILED", StringComparison.OrdinalIgnoreCase))
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
+                                            <i class="bi bi-x-circle-fill me-1"></i>Thất bại
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
+                                            <i class="bi bi-clock-history me-1"></i>Chờ thanh toán
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                                Không tìm thấy lịch sử thanh toán nào phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model != null && Model.TotalItems > Model.PageSize)
+        {
+            <div class="card-footer bg-white border-top p-3">
+                @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model)
+            </div>
+        }
+    </div>
+</div>

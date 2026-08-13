@@ -1,0 +1,47 @@
+<div class="modal fade" id="reportFreelancerModal" tabindex="-1" aria-labelledby="reportFreelancerModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-4 border-0 shadow">
+      <div class="modal-header border-bottom-0 pb-0">
+        <h5 class="modal-title fw-bold text-dark" id="reportFreelancerModalLabel">
+          <i class="bi bi-flag-fill text-danger me-2"></i>Báo cáo vi phạm Ứng viên / Freelancer
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form action="/employer/report-freelancer" method="post">
+          <div class="modal-body py-3">
+            <input type="hidden" id="reportFreelancerId" name="reportedUserId" />
+            <div class="mb-3">
+                <label class="form-label text-dark fw-medium small mb-1">Lý do báo cáo <span class="text-danger">*</span></label>
+                <select class="form-select rounded-3" name="reason" required>
+                    <option value="Gian lận / Lừa đảo tiền cọc">Gian lận / Lừa đảo tiền cọc</option>
+                    <option value="Vi phạm hợp đồng / Không thực hiện dự án">Vi phạm hợp đồng / Không thực hiện dự án</option>
+                    <option value="Thái độ thiếu chuyên nghiệp, xúc phạm">Thái độ thiếu chuyên nghiệp, xúc phạm</option>
+                    <option value="Sản phẩm kém chất lượng / Vi phạm bản quyền">Sản phẩm kém chất lượng / Vi phạm bản quyền</option>
+                    <option value="Lý do khác">Lý do khác</option>
+                </select>
+            </div>
+            <div class="mb-2">
+                <label class="form-label text-dark fw-medium small mb-1">Mô tả chi tiết sự việc</label>
+                <textarea class="form-control rounded-3" name="description" rows="4" placeholder="Mô tả cụ thể sự việc để hỗ trợ Ban quản trị xử lý..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0 pb-4 justify-content-end gap-2">
+            <button type="button" class="btn btn-light px-4 rounded-pill border" data-bs-dismiss="modal">Hủy bỏ</button>
+            <button type="submit" class="btn btn-danger px-4 rounded-pill fw-bold">Gửi báo cáo</button>
+          </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+    function openReportFreelancerModal(freelancerId) {
+        var inputEl = document.getElementById('reportFreelancerId');
+        if (inputEl) inputEl.value = freelancerId;
+        var modalEl = document.getElementById('reportFreelancerModal');
+        if (modalEl) {
+            var myModal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            myModal.show();
+        }
+    }
+</script>

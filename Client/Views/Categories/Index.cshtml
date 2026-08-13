@@ -1,0 +1,221 @@
+@inject IUserService CurrentUser
+@model List<BusinessObjects.Models.Category>
+
+@{
+    ViewBag.Title = "Quản lý ngành nghề";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-folder2-open text-primary me-2"></i>Quản lý ngành nghề
+            </h4>
+            <p class="text-muted small mb-0">Quản trị danh mục ngành nghề và lĩnh vực hoạt động trong hệ thống</p>
+        </div>
+        <button class="btn btn-primary rounded-pill px-3 py-2 fw-medium shadow-sm d-flex align-items-center gap-2"
+                data-bs-toggle="modal"
+                data-bs-target="#addCategory">
+            <i class="bi bi-plus-circle"></i> Thêm ngành nghề mới
+        </button>
+    </div>
+
+    @{
+        var currentSort = ViewData["SortBy"] as string ?? "id_desc";
+        var currentKeyword = ViewData["Keyword"] as string;
+    }
+
+    <!-- Search Form -->
+    <div class="bg-white rounded-4 shadow-sm p-3 border-0 mb-4">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="keyword" value="@currentKeyword" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm kiếm ngành nghề theo tên..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select name="sortBy" class="form-select bg-light border rounded-3" onchange="this.form.submit()">
+                    <option value="id_desc" selected="@(currentSort == "id_desc")">ID (Cao &rarr; Thấp)</option>
+                    <option value="id_asc" selected="@(currentSort == "id_asc")">ID (Thấp &rarr; Cao)</option>
+                    <option value="name_asc" selected="@(currentSort == "name_asc")">Tên (A &rarr; Z)</option>
+                    <option value="name_desc" selected="@(currentSort == "name_desc")">Tên (Z &rarr; A)</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm">
+                    Lọc dữ liệu
+                </button>
+                @if (!string.IsNullOrWhiteSpace(currentKeyword) || currentSort != "id_desc")
+                {
+                    <a href="/categories" class="btn btn-light border rounded-pill text-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Container -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
+                <thead class="table-light border-bottom">
+                    <tr class="text-secondary small fw-bold">
+                        <th class="ps-4 py-3" style="width: 15%;">Mã ngành (ID)</th>
+                        <th class="py-3" style="width: 60%;">Tên ngành nghề / Lĩnh vực</th>
+                        <th class="text-end pe-4 py-3" style="width: 25%;">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center py-5 text-muted">
+                                <i class="bi bi-folder-x fs-1 d-block mb-2 opacity-50"></i>
+                                Chưa có ngành nghề nào trong hệ thống.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="text-secondary font-monospace small">#@item.Id</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark">@item.Name</div>
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end gap-2">
+                                        <button class="btn btn-sm btn-light border text-warning border-warning-subtle rounded-pill px-3"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editCategory"
+                                                data-category-id="@item.Id"
+                                                data-category-name="@item.Name">
+                                            <i class="bi bi-pencil-square"></i> Sửa
+                                        </button>
+
+                                        <button class="btn btn-sm btn-light border text-danger border-danger-subtle rounded-pill px-3"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteCategory"
+                                                data-category-id="@item.Id"
+                                                data-category-name="@item.Name">
+                                            <i class="bi bi-trash3"></i> Xóa
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ================================= MODALS ================================= -->
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="addCategory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Create" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom py-3">
+                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-plus-circle text-primary me-2"></i>Thêm ngành nghề mới</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-3">
+                    <label for="newCategoryName" class="form-label fw-semibold text-dark">Tên ngành nghề</label>
+                    <input type="text" class="form-control rounded-3" id="newCategoryName" name="name" required 
+                           placeholder="Ví dụ: Lập trình Web, Thiết kế Đồ họa, Marketing..." style="height: 46px;">
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-3 border-top-0">
+                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="submit" class="btn btn-primary rounded-pill px-4">Thêm mới</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal fade" id="editCategory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Edit" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom py-3">
+                <h5 class="modal-title fw-bold text-dark"><i class="bi bi-pencil-square text-warning me-2"></i>Cập nhật ngành nghề</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" name="id" id="editCategoryId" />
+                <div class="mb-3">
+                    <label for="editCategoryName" class="form-label fw-semibold text-dark">Tên ngành nghề</label>
+                    <input type="text" class="form-control rounded-3" id="editCategoryName" name="name" required 
+                           placeholder="Nhập tên ngành nghề..." style="height: 46px;">
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-3 border-top-0">
+                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Hủy bỏ</button>
+                <button type="submit" class="btn btn-warning text-dark fw-bold rounded-pill px-4">Lưu thay đổi</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal fade" id="deleteCategory" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form asp-action="Delete" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="modal-header bg-white border-bottom py-3">
+                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-trash3 text-danger me-2"></i>Xóa ngành nghề</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" name="id" id="deleteCategoryId" />
+                <p class="mb-3">Bạn có chắc chắn muốn xóa ngành nghề <strong id="deleteCategoryName" class="text-danger"></strong> khỏi hệ thống không?</p>
+                <div class="alert alert-warning mb-0 border-0 py-2 small rounded-3">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i> Lưu ý: Hành động này không thể hoàn tác!
+                </div>
+            </div>
+            <div class="modal-footer bg-light py-3 border-top-0">
+                <button type="button" class="btn btn-light border rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button type="submit" class="btn btn-danger rounded-pill px-4">Xác nhận xóa</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var editModal = document.getElementById('editCategory');
+            if (editModal) {
+                editModal.addEventListener('show.bs.modal', function (event) {
+                    var button = event.relatedTarget;
+                    var id = button.getAttribute('data-category-id');
+                    var name = button.getAttribute('data-category-name');
+
+                    editModal.querySelector('#editCategoryId').value = id;
+                    editModal.querySelector('#editCategoryName').value = name;
+                });
+            }
+
+            var deleteModal = document.getElementById('deleteCategory');
+            if (deleteModal) {
+                deleteModal.addEventListener('show.bs.modal', function (event) {
+                    var button = event.relatedTarget;
+                    var id = button.getAttribute('data-category-id');
+                    var name = button.getAttribute('data-category-name');
+
+                    deleteModal.querySelector('#deleteCategoryId').value = id;
+                    deleteModal.querySelector('#deleteCategoryName').textContent = name;
+                });
+            }
+        });
+    </script>
+}

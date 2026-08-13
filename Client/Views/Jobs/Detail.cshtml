@@ -1,0 +1,238 @@
+@model BusinessObjects.DTOs.JobDto
+@inject IUserService CurrentUser
+
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "_Layout";
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 my-4">
+    <!-- Back Link -->
+    <div class="mb-4">
+        <a href="/jobs" class="text-decoration-none text-secondary small d-inline-flex align-items-center gap-1 fw-semibold">
+            <i class="bi bi-arrow-left"></i> Trở lại danh sách công việc
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Left Column: Job Detail (col-lg-8) -->
+        <div class="col-lg-8">
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border-0 mb-4">
+                <h1 class="fw-bold text-dark mb-3" style="font-size: 1.85rem; line-height: 1.35; letter-spacing: -0.02em;">@Model.Title</h1>
+                
+                <!-- Meta tags -->
+                <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom text-secondary" style="font-size: 0.9rem;">
+                    <span class="d-inline-flex align-items-center gap-1 fw-bold text-primary">
+                        <i class="bi bi-folder2-open me-1"></i> @Model.CategoryName
+                    </span>
+                    <span class="text-muted">•</span>
+                    <span class="d-inline-flex align-items-center gap-1">
+                        <i class="bi bi-clock me-1 text-muted"></i> Đăng lúc: @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                    </span>
+                    @if (Model.Deadline.HasValue)
+                    {
+                        <span class="text-muted">•</span>
+                        <span class="d-inline-flex align-items-center gap-1 text-danger fw-semibold">
+                            <i class="bi bi-hourglass-split me-1"></i> Hạn chót: @Model.Deadline.Value.ToString("dd/MM/yyyy")
+                        </span>
+                    }
+                </div>
+
+                <!-- Budget badge -->
+                <div class="mb-4">
+                    <div class="d-inline-flex align-items-center gap-2 px-3.5 py-2.5 rounded-3 bg-success-subtle text-success fw-bold" style="font-size: 1.1rem;">
+                        <i class="bi bi-wallet2 fs-5"></i>
+                        <span>Ngân sách: @Model.Budget.ToString("N0") VNĐ</span>
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="mb-4">
+                    <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom" style="font-size: 1.15rem;">
+                        <i class="bi bi-file-text text-primary me-2"></i>Mô tả công việc
+                    </h5>
+                    <div class="job-desc-content">
+                        @Html.Raw(Model.Description)
+                    </div>
+                </div>
+
+                <!-- Required Skills -->
+                @if (Model.Skills != null && Model.Skills.Any())
+                {
+                    <div class="pt-3 border-top">
+                        <h5 class="fw-bold text-dark mb-3" style="font-size: 1.15rem;">
+                            <i class="bi bi-tools text-primary me-2"></i>Yêu cầu kỹ năng
+                        </h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var skill in Model.Skills)
+                            {
+                                <span class="px-3 py-1.5 rounded-pill fw-semibold" style="background-color: #e0f2fe; color: #0369a1; font-size: 0.9rem;">
+                                    <i class="bi bi-check2 me-1"></i>@skill
+                                </span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Right Column: Employer Info (col-lg-4) -->
+        <div class="col-lg-4">
+            <div class="bg-white p-4 rounded-4 shadow-sm border-0 sticky-top" style="top: 80px; z-index: 10;">
+                <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom" style="font-size: 1.2rem;">
+                    Thông tin nhà tuyển dụng
+                </h5>
+
+                <!-- Logo, Company Name & Description (Centered) -->
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-3 overflow-hidden" 
+                         style="width: 80px; height: 80px; border: 1px solid #e2e8f0;">
+                        @if (!string.IsNullOrEmpty(Model.EmployerLogo))
+                        {
+                            <img src="@Model.EmployerLogo" alt="Logo" style="width: 100%; height: 100%; object-fit: cover;" 
+                                 onerror="this.style.display='none'; document.getElementById('logo-fallback-icon').classList.remove('d-none');" />
+                            <i id="logo-fallback-icon" class="bi bi-building text-muted d-none" style="font-size: 2rem;"></i>
+                        }
+                        else
+                        {
+                            <i class="bi bi-building text-muted" style="font-size: 2rem;"></i>
+                        }
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.EmployerCompanyName))
+                    {
+                        <h4 class="fw-bold text-dark mb-1" style="font-size: 1.3rem;">@Model.EmployerCompanyName</h4>
+                    }
+                    else
+                    {
+                        <h4 class="fw-bold text-dark mb-1" style="font-size: 1.3rem;">@Model.EmployerName</h4>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.EmployerDescription))
+                    {
+                        <p class="text-muted small mb-0 mt-2" style="font-size: 0.95rem; line-height: 1.5;">@Model.EmployerDescription</p>
+                    }
+                </div>
+
+                <!-- Divider & Representative + Contact Info List -->
+                <div class="py-3 border-top mb-4">
+                    <div class="d-flex flex-column gap-2.5 text-secondary" style="font-size: 0.98rem;">
+                        @if (!string.IsNullOrEmpty(Model.EmployerCompanyName))
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-person text-muted fs-6"></i>
+                                <span>Người đăng: <strong>@Model.EmployerName</strong></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-person text-muted fs-6"></i>
+                                <span class="text-muted" style="font-style: italic;">Nhà tuyển dụng cá nhân</span>
+                            </div>
+                        }
+
+                        @if (!string.IsNullOrEmpty(Model.EmployerEmail))
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-envelope text-muted fs-6"></i>
+                                <span class="text-truncate">@Model.EmployerEmail</span>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.EmployerPhone))
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-telephone text-muted fs-6"></i>
+                                <span>@Model.EmployerPhone</span>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.EmployerAddress))
+                        {
+                            <div class="d-flex align-items-center gap-2">
+                                <i class="bi bi-geo-alt text-muted fs-6"></i>
+                                <span>@Model.EmployerAddress</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div>
+                    @if (!CurrentUser.IsAuthenticated)
+                    {
+                        <a href="/auth/login?returnUrl=@Context.Request.Path" class="btn btn-primary w-100 py-2.5 fs-6 fw-bold rounded-pill shadow-none">
+                            <i class="bi bi-send-fill me-1"></i> Ứng tuyển ngay
+                        </a>
+                    }
+                    else if (CurrentUser.Role == "FREELANCER")
+                    {
+                        <a href="/freelancer/jobs/@Model.Id" class="btn btn-primary w-100 py-2.5 fs-6 fw-bold rounded-pill shadow-none">
+                            <i class="bi bi-send-fill me-1"></i> Ứng tuyển ngay
+                        </a>
+                    }
+                    else
+                    {
+                        <button class="btn btn-light text-muted w-100 py-2.5 fs-6 fw-bold rounded-pill" disabled title="Chỉ Freelancer mới có thể ứng tuyển">
+                            <i class="bi bi-send-fill me-1"></i> Ứng tuyển
+                        </button>
+                    }
+
+                    @if (CurrentUser.IsAuthenticated && CurrentUser.Role == "FREELANCER")
+                    {
+                        <div class="text-center mt-3 pt-1">
+                            <a href="javascript:void(0)" class="text-danger opacity-75 hover-opacity-100 small text-decoration-none" onclick="openReportEmployerModal(@Model.EmployerProfileId)">
+                                <i class="bi bi-flag me-1"></i>Báo cáo nhà tuyển dụng này
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .job-desc-content {
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #334155;
+        }
+
+        .job-desc-content p {
+            margin-bottom: 1rem;
+        }
+
+        .job-attachments {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 16px;
+            margin-top: 24px !important;
+            background: transparent !important;
+            border-radius: 0 !important;
+        }
+
+        .job-attachments h6 {
+            color: #475569 !important;
+            font-size: 0.9rem !important;
+            font-weight: 600 !important;
+            margin-bottom: 12px !important;
+        }
+
+        .job-attachments img {
+            max-height: 140px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            transition: transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .job-attachments img[src=""], 
+        .job-attachments img:not([src]) {
+            display: none !important;
+        }
+
+        .job-attachments img:hover {
+            transform: scale(1.02);
+        }
+    </style>
+}

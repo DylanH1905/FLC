@@ -1,0 +1,222 @@
+@model BusinessObjects.DTOs.UserDto
+
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+    Layout = "_Layout";
+}
+
+<div class="container py-4">
+    <!-- Back Link -->
+    <div class="mb-3">
+        <a href="/users" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
+            <i class="bi bi-arrow-left"></i> Trở lại danh sách người dùng
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3 shadow-sm mb-4" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
+                <div class="text-center mb-4">
+                    <!-- User Icon Placeholder -->
+                    <div class="d-inline-flex align-items-center justify-content-center bg-light border mb-3" 
+                         style="width: 100px; height: 100px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
+                        <i class="bi bi-person-fill text-muted" style="font-size: 3.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-1">@Model.Name</h3>
+                    <div>
+                        <span class="badge bg-light text-primary border px-3 py-1.5" style="border-radius: 20px; font-size: 0.85rem; font-weight: 600;">
+                            @Model.Role
+                        </span>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-dark border-bottom pb-2 mb-3">Thông tin tài khoản</h5>
+
+                <div class="row g-3 text-secondary mb-4" style="font-size: 0.95rem;">
+                    <div class="col-sm-4 fw-bold text-dark">ID tài khoản</div>
+                    <div class="col-sm-8">#@Model.Id</div>
+
+                    <div class="col-sm-4 fw-bold text-dark">Họ và tên</div>
+                    <div class="col-sm-8">@Model.Name</div>
+
+                    <div class="col-sm-4 fw-bold text-dark">Email</div>
+                    <div class="col-sm-8">@Model.Email</div>
+
+                    <div class="col-sm-4 fw-bold text-dark">Ngày đăng ký</div>
+                    <div class="col-sm-8">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+
+                    <div class="col-sm-4 fw-bold text-dark">Trạng thái</div>
+                    <div class="col-sm-8">
+                        @if (Model.Status == 1)
+                        {
+                            <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1" style="border-radius: 20px;">
+                                <i class="bi bi-check-circle-fill me-1"></i> Đang hoạt động
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1" style="border-radius: 20px;">
+                                <i class="bi bi-x-circle-fill me-1"></i> Bị khóa
+                            </span>
+                        }
+                    </div>
+                </div>
+
+                <div class="border-top pt-4 text-center">
+                    <h6 class="fw-bold text-dark mb-3">Thao tác quản trị</h6>
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
+                        <!-- Edit Button -->
+                        <button type="button" class="btn btn-primary px-4 fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#editUserModal">
+                            <i class="bi bi-pencil-square me-1"></i> Sửa thông tin
+                        </button>
+
+                        @if (Model.Role != "ADMIN" && Model.Role != "SYSTEM_ADMIN")
+                        {
+                            <button id="toggleStatusBtn" class="btn btn-outline-secondary px-4 fw-bold rounded-pill" onclick="toggleUserStatus(@Model.Id, @Model.Status)">
+                                @if (Model.Status == 1)
+                                {
+                                    <i class="bi bi-lock-fill me-1"></i> @:Khoá tài khoản
+                                }
+                                else
+                                {
+                                    <i class="bi bi-unlock-fill me-1"></i> @:Mở khoá tài khoản
+                                }
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit User Information -->
+<div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold text-dark" id="editUserModalLabel">
+                    <i class="bi bi-pencil-square text-primary me-2"></i> Chỉnh sửa thông tin người dùng
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form asp-action="Update" asp-controller="Users" method="post" id="editUserForm">
+                <div class="modal-body py-3">
+                    <input type="hidden" name="Id" value="@Model.Id" />
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label class="form-label text-dark fw-medium small mb-1">Họ và tên <span class="text-danger">*</span></label>
+                        <input type="text" name="Name" class="form-control rounded-3" value="@Model.Name" required minlength="2" maxlength="100" />
+                    </div>
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label class="form-label text-dark fw-medium small mb-1">Email <span class="text-danger">*</span></label>
+                        <input type="email" name="Email" class="form-control rounded-3" value="@Model.Email" required />
+                    </div>
+
+                    <!-- Role -->
+                    <div class="mb-3">
+                        <label class="form-label text-dark fw-medium small mb-1">Vai trò / Phân quyền <span class="text-danger">*</span></label>
+                        <select name="RoleId" class="form-select rounded-3" asp-items="ViewBag.Roles">
+                        </select>
+                    </div>
+
+                    <hr class="my-3 text-muted opacity-25">
+                    <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-key text-warning me-1"></i> Đổi mật khẩu tài khoản</h6>
+
+                    <!-- New Password -->
+                    <div class="mb-3">
+                        <label class="form-label text-dark fw-medium small mb-1">Mật khẩu mới</label>
+                        <input type="password" id="editNewPassword" name="NewPassword" class="form-control rounded-3" placeholder="Nhập mật khẩu mới nếu muốn thay đổi..." minlength="6" autocomplete="new-password" />
+                        <div class="form-text small">Để trống nếu bạn không muốn thay đổi mật khẩu hiện tại.</div>
+                    </div>
+
+                    <!-- Confirm New Password -->
+                    <div class="mb-2">
+                        <label class="form-label text-dark fw-medium small mb-1">Xác nhận mật khẩu mới</label>
+                        <input type="password" id="editConfirmPassword" class="form-control rounded-3" placeholder="Nhập lại mật khẩu mới..." autocomplete="new-password" />
+                        <div id="passwordMismatchError" class="text-danger small mt-1 d-none">
+                            <i class="bi bi-exclamation-circle-fill me-1"></i> Mật khẩu xác nhận không khớp!
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0 pb-4 justify-content-end gap-2">
+                    <button type="button" class="btn btn-light px-4 rounded-pill border" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill fw-bold">
+                        <i class="bi bi-check-lg me-1"></i> Lưu thay đổi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function toggleUserStatus(id, currentStatus) {
+            const actionUrl = currentStatus === 1 ? '/users/deactivate' : '/users/activate';
+            const actionText = currentStatus === 1 ? 'khoá' : 'mở khoá';
+            
+            if (confirm(`Bạn có chắc chắn muốn ${actionText} tài khoản này không?`)) {
+                fetch(`${actionUrl}?id=${id}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`Đã ${actionText} tài khoản thành công!`);
+                        window.location.reload();
+                    } else {
+                        alert('Thao tác thất bại: ' + (data.message || 'Lỗi không xác định'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Đã xảy ra lỗi kết nối!');
+                });
+            }
+        }
+
+        // Validate password confirmation before form submit
+        document.getElementById('editUserForm').addEventListener('submit', function(e) {
+            const newPassword = document.getElementById('editNewPassword').value;
+            const confirmPassword = document.getElementById('editConfirmPassword').value;
+            const errorEl = document.getElementById('passwordMismatchError');
+
+            if (newPassword && newPassword.length > 0) {
+                if (newPassword.length < 6) {
+                    e.preventDefault();
+                    alert('Mật khẩu mới phải từ 6 ký tự trở lên!');
+                    return false;
+                }
+                if (newPassword !== confirmPassword) {
+                    e.preventDefault();
+                    errorEl.classList.remove('d-none');
+                    return false;
+                }
+            }
+            errorEl.classList.add('d-none');
+        });
+    </script>
+}

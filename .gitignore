@@ -1,0 +1,100 @@
+## Visual Studio temporary files, build results
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+bin/
+obj/
+out/
+**/bin/
+**/obj/
+
+# ASP.NET Core
+appsettings.Development.json
+wwwroot/lib/
+
+# Local uploads
+API/wwwroot/uploads/
+
+# Visual Studio / IDE
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Rider
+.idea/
+
+# Logs
+*.log
+
+# SQL Server
+*.mdf
+*.ldf
+
+# Entity Framework
+Migrations/*Designer.cs
+Migrations/*.resx
+
+# Publish output
+publish/
+.publish/
+*.publishsettings
+
+# NuGet
+packages/
+*.nupkg
+.nuget/
+
+# Node
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Test / Coverage
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Resharper
+_ReSharper*/
+*.DotSettings.user
+
+# Temp
+*.tmp
+*.temp
+
+# IIS Express
+.vs/config/applicationhost.config
+
+# Generated scaffolding
+ScaffoldingReadMe.txt
+
+# Docker
+docker-compose.override.yml
+
+# Secrets
+secrets.json
+
+# SQLite
+*.db
+*.db-shm
+*.db-wal
+
+#File local
+API/wwwroot/uploads
+
+# Build folders
+**/bin/
+**/obj/

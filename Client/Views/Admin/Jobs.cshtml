@@ -1,0 +1,159 @@
+@using BusinessObjects.Enums
+@using Client.Models.Jobs
+@model ListJobsViewModel
+
+@{
+    ViewBag.Title = "Quản lý việc làm";
+    Layout = "_Layout";
+    var keyword = Model?.Filter?.Keyword;
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">
+                <i class="bi bi-briefcase text-primary me-2"></i>Quản lý tin tuyển dụng
+            </h4>
+            <p class="text-muted small mb-0">Quản trị danh sách, duyệt, ẩn/hiện hoặc khóa các tin tuyển dụng vi phạm</p>
+        </div>
+    </div>
+
+    <!-- Search Form -->
+    <div class="bg-white rounded-4 shadow-sm p-3 border-0 mb-4">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-7">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input asp-for="Filter.Keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm kiếm theo tiêu đề công việc..." />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select asp-for="Filter.SortBy" class="form-select bg-light border rounded-3">
+                    <option value="id_desc">ID (Cao &rarr; Thấp)</option>
+                    <option value="id_asc">ID (Thấp &rarr; Cao)</option>
+                    <option value="name_asc">Tên (A &rarr; Z)</option>
+                    <option value="name_desc">Tên (Z &rarr; A)</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm">
+                    Lọc tin
+                </button>
+                @if (!string.IsNullOrWhiteSpace(keyword))
+                {
+                    <a href="/admin/jobs" class="btn btn-light border rounded-pill text-secondary">
+                        <i class="bi bi-x-circle"></i>
+                    </a>
+                }
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Container -->
+    <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
+                <thead class="table-light border-bottom">
+                    <tr class="text-secondary small fw-bold">
+                        <th class="ps-4 py-3" style="width: 80px;">ID</th>
+                        <th class="py-3">Tiêu đề công việc</th>
+                        <th class="py-3">Nhà tuyển dụng</th>
+                        <th class="py-3">Ngân sách (VNĐ)</th>
+                        <th class="py-3">Hạn chót</th>
+                        <th class="py-3">Trạng thái</th>
+                        <th class="text-end pe-4 py-3">Hành động</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    @if (Model?.Jobs?.Items != null && Model.Jobs.Items.Any())
+                    {
+                        @foreach (var job in Model.Jobs.Items)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <span class="text-secondary font-monospace small">#@job.Id</span>
+                                </td>
+                                <td>
+                                    <div class="fw-bold text-dark mb-0.5">@job.Title</div>
+                                    <span class="badge bg-light text-secondary border rounded-pill fw-normal small">
+                                        @job.CategoryName
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-secondary small">@job.EmployerName</span>
+                                </td>
+                                <td class="fw-bold text-success">
+                                    @job.Budget.ToString("N0") đ
+                                </td>
+                                <td class="small text-muted">
+                                    @(job.Deadline.HasValue ? job.Deadline.Value.ToString("dd/MM/yyyy") : "Khống hạn")
+                                </td>
+                                <td>
+                                    @if (job.Status == JobStatus.ACTIVE)
+                                    {
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
+                                            <i class="bi bi-check-circle-fill me-1"></i>Hoạt động
+                                        </span>
+                                    }
+                                    else if (job.Status == JobStatus.DELETED)
+                                    {
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
+                                            <i class="bi bi-lock-fill me-1"></i>Đã khóa
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
+                                            @job.Status
+                                        </span>
+                                    }
+                                </td>
+                                <td class="text-end pe-4">
+                                    <div class="d-flex justify-content-end align-items-center gap-2">
+                                        <a href="/jobs/detail/@job.Id" class="btn btn-sm btn-light border text-secondary rounded-pill px-3">
+                                            <i class="bi bi-eye"></i> Xem
+                                        </a>
+                                        <form asp-action="ToggleJobStatus" method="post" class="d-inline" onsubmit="return confirm('Xác nhận thay đổi trạng thái tin tuyển dụng này?')">
+                                            <input type="hidden" name="id" value="@job.Id" />
+                                            <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
+                                            @if (job.Status == JobStatus.DELETED)
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-success-subtle text-success border border-success-subtle rounded-pill px-3">
+                                                    <i class="bi bi-unlock"></i> Kích hoạt
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <button type="submit" class="btn btn-sm btn-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">
+                                                    <i class="bi bi-lock"></i> Khóa tin
+                                                </button>
+                                            }
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
+                                Không tìm thấy công việc nào phù hợp.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (Model?.Jobs != null && Model.Jobs.TotalItems > Model.Jobs.PageSize)
+        {
+            <div class="card-footer bg-white border-top p-3">
+                @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model.Jobs)
+            </div>
+        }
+    </div>
+</div>
