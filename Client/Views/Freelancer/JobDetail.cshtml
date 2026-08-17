@@ -13,12 +13,10 @@
     </div>
 
     <div class="row g-4">
-        <!-- Left Column: Job Details (col-lg-8) -->
         <div class="col-lg-8">
             <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border-0 mb-4">
                 <h1 class="fw-bold text-dark mb-3" style="font-size: 1.85rem; line-height: 1.35; letter-spacing: -0.02em;">@Model.Job.Title</h1>
                 
-                <!-- Meta info -->
                 <div class="d-flex flex-wrap align-items-center gap-3 mb-4 pb-3 border-bottom text-secondary" style="font-size: 0.9rem;">
                     @if (!string.IsNullOrEmpty(Model.Job.CategoryName))
                     {
@@ -32,7 +30,6 @@
                     </span>
                 </div>
 
-                <!-- Budget Badge -->
                 <div class="mb-4">
                     <div class="d-inline-flex align-items-center gap-2 px-3.5 py-2.5 rounded-3 bg-success-subtle text-success fw-bold" style="font-size: 1.1rem;">
                         <i class="bi bi-wallet2 fs-5"></i>
@@ -40,7 +37,6 @@
                     </div>
                 </div>
 
-                <!-- Description -->
                 <div class="mb-4">
                     <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom" style="font-size: 1.15rem;">
                         <i class="bi bi-file-text text-primary me-2"></i>Mô tả công việc
@@ -50,7 +46,6 @@
                     </div>
                 </div>
 
-                <!-- Skills -->
                 <div class="pt-3 border-top">
                     <h5 class="fw-bold text-dark mb-3" style="font-size: 1.15rem;">
                         <i class="bi bi-tools text-primary me-2"></i>Yêu cầu kỹ năng
@@ -74,16 +69,13 @@
             </div>
         </div>
         
-        <!-- Right Column: Employer Profile & Apply Form (col-lg-4) -->
         <div class="col-lg-4">
             <div class="bg-white p-4 rounded-4 shadow-sm border-0 sticky-top" style="top: 80px; z-index: 10;">
                 
-                <!-- Employer Header -->
                 <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom d-flex align-items-center" style="font-size: 1.25rem;">
                     <i class="bi bi-building text-primary me-2"></i>Thông tin nhà tuyển dụng
                 </h5>
                 
-                <!-- Logo, Company Name & Description (Centered) -->
                 <div class="text-center mb-4">
                     <div class="d-inline-flex align-items-center justify-content-center bg-light rounded-circle mb-3 overflow-hidden" 
                          style="width: 80px; height: 80px; border: 1px solid #e2e8f0;">
@@ -107,7 +99,6 @@
                     }
                 </div>
 
-                <!-- Divider & Representative + Contact Info List -->
                 <div class="py-3 border-top mb-4">
                     <div class="d-flex flex-column gap-2.5 text-secondary" style="font-size: 0.98rem;">
                         <div class="d-flex align-items-center gap-2">
@@ -149,7 +140,6 @@
                         <form asp-action="ApplyJob" asp-controller="Freelancer" method="post" enctype="multipart/form-data">
                             <input type="hidden" asp-for="ApplicationForm.JobId" />
                             
-                            <!-- Upload CV -->
                             <div class="mb-3">
                                 <label class="form-label fw-bold text-dark small mb-1">
                                     <i class="bi bi-file-earmark-arrow-up text-primary me-1"></i> Tải lên CV <span class="text-muted fw-normal">(Tùy chọn)</span>
@@ -158,7 +148,6 @@
                                 <div class="form-text" style="font-size: 0.78rem;">Định dạng PDF, DOC, DOCX — Tối đa 5MB</div>
                             </div>
 
-                            <!-- Cover Letter -->
                             <div class="mb-4">
                                 <label asp-for="ApplicationForm.CoverLetter" class="form-label fw-bold text-dark small mb-1">Thư giới thiệu / Đề xuất</label>
                                 <textarea asp-for="ApplicationForm.CoverLetter" class="form-control rounded-3" rows="5" placeholder="Viết ngắn gọn kinh nghiệm & lý do bạn phù hợp với dự án này..." required style="font-size: 0.95rem; line-height: 1.6;"></textarea>

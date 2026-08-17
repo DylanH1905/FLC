@@ -8,7 +8,6 @@
 
 <div class="container py-4" style="max-width: 900px;">
 
-    <!-- Header -->
     <div class="mb-4">
         <h2 class="fw-bold mb-1">
             @(ViewBag.IsEdit == true ? "Chỉnh sửa tin tuyển dụng" : "Đăng tin tuyển dụng mới")
@@ -29,13 +28,11 @@
 
         <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
-        <!-- BASIC INFO -->
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
             <div class="card-body p-4">
 
                 <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-1"></i> Thông tin cơ bản</h5>
 
-                <!-- Title -->
                 <div class="mb-3">
                     <label asp-for="Title" class="form-label fw-semibold">Tiêu đề công việc</label>
                     <input asp-for="Title"
@@ -47,7 +44,6 @@
 
                 <div class="row g-3">
 
-                    <!-- Category -->
                     <div class="col-md-6">
                         <label asp-for="CategoryId" class="form-label fw-semibold">Ngành nghề (Category)</label>
 
@@ -63,7 +59,6 @@
                         </div>
                     </div>
 
-                    <!-- Budget -->
                     <div class="col-md-3">
                         <label asp-for="Budget" class="form-label fw-semibold">Ngân sách (VNĐ)</label>
                         <div class="input-group">
@@ -73,7 +68,6 @@
                         <span asp-validation-for="Budget" class="text-danger"></span>
                     </div>
 
-                    <!-- Deadline -->
                     <div class="col-md-3">
                         <label asp-for="Deadline" class="form-label fw-semibold">Hạn chót ứng tuyển</label>
                         <input asp-for="Deadline" type="date" class="form-control" style="border-radius: 10px;" />
@@ -85,7 +79,6 @@
             </div>
         </div>
 
-        <!-- DESCRIPTION -->
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
             <div class="card-body p-4">
 
@@ -100,21 +93,18 @@
                           class="form-control"
                           placeholder="Nhập mô tả công việc chi tiết tại đây..."></textarea>
 
-                <!-- Attached Images Upload (Max 3) -->
                 <div class="mt-4 border-top pt-3">
                     <label class="form-label fw-semibold text-dark"><i class="bi bi-images text-primary me-1"></i> Đính kèm hình ảnh minh họa (Tối đa 3 ảnh)</label>
                     <input type="file" name="AttachedImages" class="form-control" multiple accept="image/*" id="attachedImagesInput" style="border-radius: 10px; height: 45px;" />
                     <div class="form-text text-muted small mt-1">
                         <i class="bi-info-circle"></i> Định dạng: JPG, PNG, WEBP. Chọn tối đa 3 ảnh minh họa kèm theo.
                     </div>
-                    <!-- Image Preview Container -->
                     <div id="imagePreviewContainer" class="d-flex gap-2 mt-3 flex-wrap"></div>
                 </div>
 
             </div>
         </div>
 
-        <!-- SKILLS -->
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
             <div class="card-body p-4">
 
@@ -146,7 +136,6 @@
             </div>
         }
 
-        <!-- ACTION -->
         <div class="d-flex justify-content-between align-items-center mt-4">
 
             <a asp-action="MyJobs" class="btn btn-outline-secondary px-4 py-2" style="border-radius: 10px;">

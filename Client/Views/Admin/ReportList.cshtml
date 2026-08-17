@@ -8,7 +8,6 @@
 }
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
-    <!-- Title & Status Filters -->
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4 pb-2 border-bottom">
         <div>
             <h4 class="fw-bold text-dark mb-1">
@@ -38,7 +37,6 @@
         </div>
     </div>
 
-    <!-- Minimalist Table Container -->
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
@@ -113,7 +111,6 @@
                                 </td>
                             </tr>
 
-                            <!-- Modal for this report (Bootstrap 5) -->
                             <div class="modal fade" id="reportModal-@report.Id" tabindex="-1" aria-labelledby="reportModalLabel-@report.Id" aria-hidden="true">
                                 <div class="modal-dialog modal-dialog-centered modal-lg">
                                     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden text-start">
@@ -201,7 +198,6 @@
                                                 </div>
                                             </form>
 
-                                            <!-- Hidden form for user deactivation -->
                                             <form id="deactivateForm-@report.ReportedUserId" action="/admin/reports/deactivate-user/@report.ReportedUserId" method="post" style="display:none;">
                                                 <input type="hidden" name="returnUrl" value="/admin/report-list@(currentStatus.HasValue ? "?status=" + (int)currentStatus : "")" />
                                             </form>

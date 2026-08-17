@@ -1,5 +1,6 @@
 ﻿using BusinessObjects.Enums;
 using BusinessObjects.Models;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace BusinessObjects.Seeders
@@ -32,6 +33,12 @@ namespace BusinessObjects.Seeders
                     Email = "system-employer@gmail.com",
                     Role = RoleEnum.EMPLOYER,
                     Password = "Employer@123"
+                },
+                new (){
+                    FullName = "System Finance Manager",
+                    Email = "system-finance-manager@gmail.com",
+                    Role = RoleEnum.FINANCE_MANAGER,
+                    Password = "FinanceManager@123"
                 }
             });
 

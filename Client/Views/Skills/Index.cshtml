@@ -22,7 +22,6 @@
         </button>
     </div>
 
-    <!-- Search Form -->
     <div class="bg-white rounded-4 shadow-sm p-3 border-0 mb-4">
         <form method="get" class="row g-2 align-items-center">
             <div class="col-md-7">
@@ -53,7 +52,6 @@
         </form>
     </div>
 
-    <!-- Table Container -->
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
@@ -111,7 +109,6 @@
             </table>
         </div>
 
-        <!-- Pagination -->
         @if (Model.Skills != null && Model.Skills.TotalItems > Model.Skills.PageSize)
         {
             <div class="card-footer bg-white border-top p-3">
@@ -121,9 +118,7 @@
     </div>
 </div>
 
-<!-- ================================= MODALS ================================= -->
 
-<!-- ADD MODAL -->
 <div class="modal fade" id="addSkill" tabindex="-1" aria-labelledby="addSkillLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form asp-action="Create" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -146,7 +141,6 @@
     </div>
 </div>
 
-<!-- EDIT MODAL -->
 <div class="modal fade" id="editSkill" tabindex="-1" aria-labelledby="editSkillLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form asp-action="Edit" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
@@ -170,7 +164,6 @@
     </div>
 </div>
 
-<!-- DELETE MODAL -->
 <div class="modal fade" id="deleteSkill" tabindex="-1" aria-labelledby="deleteSkillLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form asp-action="Delete" method="post" class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">

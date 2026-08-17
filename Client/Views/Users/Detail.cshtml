@@ -6,7 +6,6 @@
 }
 
 <div class="container py-4">
-    <!-- Back Link -->
     <div class="mb-3">
         <a href="/users" class="text-decoration-none text-muted small d-inline-flex align-items-center gap-1">
             <i class="bi bi-arrow-left"></i> Trở lại danh sách người dùng
@@ -33,7 +32,6 @@
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm p-4" style="border-radius: 16px;">
                 <div class="text-center mb-4">
-                    <!-- User Icon Placeholder -->
                     <div class="d-inline-flex align-items-center justify-content-center bg-light border mb-3" 
                          style="width: 100px; height: 100px; border-radius: 50%; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05);">
                         <i class="bi bi-person-fill text-muted" style="font-size: 3.5rem;"></i>
@@ -81,7 +79,6 @@
                 <div class="border-top pt-4 text-center">
                     <h6 class="fw-bold text-dark mb-3">Thao tác quản trị</h6>
                     <div class="d-flex justify-content-center flex-wrap gap-2">
-                        <!-- Edit Button -->
                         <button type="button" class="btn btn-primary px-4 fw-bold rounded-pill" data-bs-toggle="modal" data-bs-target="#editUserModal">
                             <i class="bi bi-pencil-square me-1"></i> Sửa thông tin
                         </button>
@@ -106,7 +103,6 @@
     </div>
 </div>
 
-<!-- Modal: Edit User Information -->
 <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content rounded-4 border-0 shadow">
@@ -120,19 +116,16 @@
                 <div class="modal-body py-3">
                     <input type="hidden" name="Id" value="@Model.Id" />
 
-                    <!-- Name -->
                     <div class="mb-3">
                         <label class="form-label text-dark fw-medium small mb-1">Họ và tên <span class="text-danger">*</span></label>
                         <input type="text" name="Name" class="form-control rounded-3" value="@Model.Name" required minlength="2" maxlength="100" />
                     </div>
 
-                    <!-- Email -->
                     <div class="mb-3">
                         <label class="form-label text-dark fw-medium small mb-1">Email <span class="text-danger">*</span></label>
                         <input type="email" name="Email" class="form-control rounded-3" value="@Model.Email" required />
                     </div>
 
-                    <!-- Role -->
                     <div class="mb-3">
                         <label class="form-label text-dark fw-medium small mb-1">Vai trò / Phân quyền <span class="text-danger">*</span></label>
                         <select name="RoleId" class="form-select rounded-3" asp-items="ViewBag.Roles">
@@ -142,14 +135,12 @@
                     <hr class="my-3 text-muted opacity-25">
                     <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-key text-warning me-1"></i> Đổi mật khẩu tài khoản</h6>
 
-                    <!-- New Password -->
                     <div class="mb-3">
                         <label class="form-label text-dark fw-medium small mb-1">Mật khẩu mới</label>
                         <input type="password" id="editNewPassword" name="NewPassword" class="form-control rounded-3" placeholder="Nhập mật khẩu mới nếu muốn thay đổi..." minlength="6" autocomplete="new-password" />
                         <div class="form-text small">Để trống nếu bạn không muốn thay đổi mật khẩu hiện tại.</div>
                     </div>
 
-                    <!-- Confirm New Password -->
                     <div class="mb-2">
                         <label class="form-label text-dark fw-medium small mb-1">Xác nhận mật khẩu mới</label>
                         <input type="password" id="editConfirmPassword" class="form-control rounded-3" placeholder="Nhập lại mật khẩu mới..." autocomplete="new-password" />

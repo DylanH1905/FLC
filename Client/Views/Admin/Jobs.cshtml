@@ -9,7 +9,6 @@
 }
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
-    <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
             <h4 class="fw-bold text-dark mb-1">
@@ -19,7 +18,6 @@
         </div>
     </div>
 
-    <!-- Search Form -->
     <div class="bg-white rounded-4 shadow-sm p-3 border-0 mb-4">
         <form method="get" class="row g-2 align-items-center">
             <div class="col-md-7">
@@ -50,7 +48,6 @@
         </form>
     </div>
 
-    <!-- Table Container -->
     <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
@@ -148,7 +145,6 @@
             </table>
         </div>
 
-        <!-- Pagination -->
         @if (Model?.Jobs != null && Model.Jobs.TotalItems > Model.Jobs.PageSize)
         {
             <div class="card-footer bg-white border-top p-3">

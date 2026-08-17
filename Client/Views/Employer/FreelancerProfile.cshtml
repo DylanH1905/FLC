@@ -8,7 +8,6 @@
 }
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
-    <!-- Back button & Report link -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <a href="/employer/applications" class="btn btn-sm btn-light border rounded-pill px-3 text-secondary shadow-none">
             <i class="bi bi-arrow-left me-1"></i> Trở lại đơn ứng tuyển
@@ -18,7 +17,6 @@
         </a>
     </div>
 
-    <!-- Profile Header Card (Clean Minimalist White Card) -->
     <div class="bg-white border rounded-4 p-4 shadow-2xs mb-4">
         <div class="d-flex align-items-center gap-3">
             @if (!string.IsNullOrEmpty(Model.ProfilePhoto))
@@ -49,7 +47,6 @@
 
     <!-- Main Content Area (2 columns, full-width responsive grid) -->
     <div class="row g-4">
-        <!-- Left Column (8 cols) -->
         <div class="col-lg-8">
             <div class="bg-white border rounded-4 p-4 shadow-2xs mb-4">
                 <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
@@ -78,7 +75,6 @@
                 }
             </div>
 
-            <!-- Reviews Section -->
             @{
                 var reviews = ViewBag.Reviews as List<BusinessObjects.DTOs.ReviewDto> ?? new List<BusinessObjects.DTOs.ReviewDto>();
                 double avgRating = reviews.Any() ? Math.Round(reviews.Average(r => r.Rating), 1) : 0;
@@ -124,7 +120,6 @@
             </div>
         </div>
 
-        <!-- Right Column (4 cols) -->
         <div class="col-lg-4">
             <!-- Skills Section -->
             <div class="bg-white border rounded-4 p-4 shadow-2xs mb-4">
@@ -148,7 +143,6 @@
                 }
             </div>
 
-            <!-- CV Section -->
             <div class="bg-white border rounded-4 p-4 shadow-2xs text-center">
                 <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
                     <i class="bi bi-file-pdf text-danger me-2"></i>Sơ yếu lý lịch (CV)

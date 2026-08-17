@@ -6,7 +6,6 @@
 }
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
-    <!-- Page Title & Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h3 class="fw-bold text-dark mb-1">
@@ -16,11 +15,9 @@
         </div>
     </div>
 
-    <!-- Filter Section Card -->
     <div class="bg-white rounded-4 shadow-sm p-4 border-0 mb-4">
         <form method="get">
             <div class="row g-3">
-                <!-- Keyword Filter -->
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label text-dark fw-medium small mb-1">Từ khóa tìm kiếm</label>
                     <div class="input-group">
@@ -29,7 +26,6 @@
                     </div>
                 </div>
 
-                <!-- Role Filter -->
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label text-dark fw-medium small mb-1">Vai trò</label>
                     <select name="RoleIds" class="form-select bg-light border rounded-3">
@@ -45,7 +41,6 @@
                     </select>
                 </div>
 
-                <!-- Status Filter -->
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label text-dark fw-medium small mb-1">Trạng thái tài khoản</label>
                     <select asp-for="Filter.Status" class="form-select bg-light border rounded-3">
@@ -55,7 +50,6 @@
                     </select>
                 </div>
 
-                <!-- Sort Filter -->
                 <div class="col-lg-3 col-md-6">
                     <label class="form-label text-dark fw-medium small mb-1">Sắp xếp theo</label>
                     <select asp-for="Filter.SortBy" class="form-select bg-light border rounded-3">
@@ -68,19 +62,16 @@
                     </select>
                 </div>
 
-                <!-- Created From Date -->
                 <div class="col-md-3">
                     <label class="form-label text-dark fw-medium small mb-1">Từ ngày tạo</label>
                     <input asp-for="Filter.CreatedFrom" type="date" class="form-control bg-light border rounded-3" />
                 </div>
 
-                <!-- Created To Date -->
                 <div class="col-md-3">
                     <label class="form-label text-dark fw-medium small mb-1">Đến ngày tạo</label>
                     <input asp-for="Filter.CreatedTo" type="date" class="form-control bg-light border rounded-3" />
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="col-md-6 d-flex align-items-end justify-content-end gap-2 pt-2 pt-md-0">
                     <button type="submit" class="btn btn-primary rounded-pill px-4 fw-medium shadow-sm">
                         <i class="bi bi-funnel me-1"></i> Lọc kết quả
@@ -96,7 +87,6 @@
         </form>
     </div>
 
-    <!-- Data Table Card -->
     <div class="bg-white rounded-4 shadow-sm p-4 border-0">
         @if (!Model.Users.Items.Any())
         {

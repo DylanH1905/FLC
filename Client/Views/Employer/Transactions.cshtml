@@ -26,7 +26,6 @@
                 </div>
             </div>
 
-            <!-- Table -->
             @if (Model != null && Model.Items.Any())
             {
                 <div class="table-responsive">
@@ -96,19 +95,11 @@
                     </table>
                 </div>
 
-                <!-- Pagination -->
-                if (Model.TotalPages > 1)
+                @if (Model.TotalPages != null && Model.TotalItems > Model.PageSize)
                 {
-                    <nav class="mt-4">
-                        <ul class="pagination justify-content-center mb-0">
-                            @for (int i = 1; i <= Model.TotalPages; i++)
-                            {
-                                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
-                                    <a class="page-link" href="/employer/transactions?page=@i">@i</a>
-                                </li>
-                            }
-                        </ul>
-                    </nav>
+                    <div class="card-footer bg-white border-top p-3">
+                        @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model)
+                    </div>
                 }
             }
             else

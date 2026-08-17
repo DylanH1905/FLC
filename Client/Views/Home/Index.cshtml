@@ -888,7 +888,6 @@
         </style>
 
 
-        <!-- ========== HERO / WELCOME BANNER ========== -->
         @if (CurrentUser.IsAuthenticated)
         {
             <section class="fv-cta">
@@ -951,7 +950,6 @@
             </section>
         }
 
-        <!-- ========== STATS BAR ========== -->
         <div class="fv-stats">
             <div class="fv-wrap">
                 <div class="fv-stats-inner">
@@ -975,7 +973,7 @@
             </div>
         </div>
 
-        <!-- ========== CATEGORIES ========== -->
+
         @{
             var categoryRedirectUrl = CurrentUser.IsAuthenticated ? "/jobs" : "/auth/login";
         }
@@ -1034,7 +1032,6 @@
             </div>
         </section>
 
-        <!-- ========== PROJECTS ========== -->
         <section class="fv-jobs" id="projects">
             <div class="fv-wrap">
                 <div class="fv-section-head d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
@@ -1141,7 +1138,6 @@
             </div>
         </section>
 
-        <!-- ========== HOW IT WORKS ========== -->
         <section class="fv-how" id="how">
             <div class="fv-wrap">
                 <div class="fv-section-head text-center" style="max-width:600px;margin:0 auto">
@@ -1174,7 +1170,6 @@
             </div>
         </section>
 
-        <!-- ========== TOP FREELANCERS ========== -->
         <section class="fv-freelancers" id="freelancers">
             <div class="fv-wrap">
                 <div class="fv-section-head d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
@@ -1230,7 +1225,6 @@
             </div>
         </section>
 
-        <!-- ========== CTA BANNER (GUEST ONLY) ========== -->
         @if (!CurrentUser.IsAuthenticated)
         {
             <section class="fv-cta">
@@ -1246,15 +1240,9 @@
         }
     </div>
 </section>
-<!-- ===== Floating chat button ===== -->
-<button class="fab-chat">
-    <i class="bi bi-chat-dots fs-5"></i>
-    <span class="chat-tooltip">Chat với tôi!</span>
-</button>
 
 @section Scripts {
     <script>
-        // Smooth scroll cho cac anchor link
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 const target = this.getAttribute('href');

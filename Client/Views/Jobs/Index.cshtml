@@ -182,7 +182,6 @@
 }
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 my-4">
-    <!-- Hero Header -->
     <div class="jobs-hero text-center">
         <h2 class="fw-bold mb-3" style="color: #ffffff">Khám phá công việc tốt nhất dành cho bạn</h2>
         <p class="opacity-75 mb-4 text-white">Tìm kiếm việc làm freelancer tự do nhanh chóng và chất lượng nhất</p>
@@ -198,13 +197,10 @@
     </div>
 
     <form method="get" asp-action="Index" asp-controller="Jobs" id="filterForm">
-        <!-- Preserve main search keyword -->
         <input type="hidden" name="Filter.Keyword" value="@Model.Filter.Keyword" />
 
         <div class="jobs-container">
-            <!-- Sidebar Filter -->
             <aside class="filter-sidebar">
-                <!-- Category Filter -->
                 <div class="filter-section">
                     <h4 class="filter-section-title">Danh mục</h4>
                     <select asp-for="Filter.CategoryId" class="form-select" onchange="document.getElementById('filterForm').submit()">
@@ -219,7 +215,6 @@
                     </select>
                 </div>
 
-                <!-- Budget Filter -->
                 <div class="filter-section">
                     <h4 class="filter-section-title">Ngân sách (VND)</h4>
                     <div class="d-flex gap-2 align-items-center">
@@ -229,7 +224,6 @@
                     </div>
                 </div>
 
-                <!-- Skills Filter -->
                 <div class="filter-section">
                     <h4 class="filter-section-title">Kỹ năng</h4>
                     <div class="filter-checkbox-list">
@@ -247,12 +241,10 @@
                     </div>
                 </div>
 
-                <!-- Actions -->
                 <button type="submit" class="btn btn-primary btn-sm w-100 mb-2" style="background-color: #f05a1a; border-color: #f05a1a;">Lọc kết quả</button>
                 <a href="/jobs" class="btn btn-outline-secondary btn-sm w-100 text-center">Xóa lọc</a>
             </aside>
 
-            <!-- Jobs List -->
             <main>
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <h4 class="fw-bold text-dark mb-0">Công việc đang tuyển dụng</h4>
@@ -312,7 +304,6 @@
                         </div>
                     }
 
-                    <!-- Pagination -->
                     @await Html.PartialAsync("~/Views/Shared/Pagination/_Pagination.cshtml", Model.Jobs)
                 }
                 else
