@@ -69,7 +69,7 @@ namespace API.Controllers
                 if (payment == null)
                 {
                     _logger.LogWarning("Payment not found for OrderCode: {OrderCode}", webhookData.orderCode);
-                    return Ok(); // Return 200 to acknowledge receipt
+                    return Ok(); 
                 }
 
                 if (payment.Status == PaymentStatus.PAID)
@@ -82,13 +82,7 @@ namespace API.Controllers
 
                 if (webhookData.code == "00")
                 {
-                    var application = await _context.Applications
-                        .FindAsync(payment.ApplicationId);
 
-                    if (application != null)
-                    {
-                        application.Status = ApplicationStatus.ACCEPTED;
-                    }
                 }
 
                 await _context.SaveChangesAsync();

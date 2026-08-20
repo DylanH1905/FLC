@@ -405,11 +405,9 @@ public class EmployerController : BaseController
         if (freelancerWallet == null)
             return BadRequest("Freelancer wallet not found");
 
-        // --- THANH TOAN ---
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
-            // 1. Tru vi Employer
             employerWallet.Balance -= budget;
             employerWallet.UpdatedAt = DateTime.Now;
             _context.Transactions.Add(new Transaction
@@ -422,7 +420,6 @@ public class EmployerController : BaseController
                 Description = $"Thanh toan Job: {application.Job.Title}"
             });
 
-            // 2. Cong vi Freelancer (sau khi tru hoa hong)
             freelancerWallet.Balance += freelancerReceives;
             freelancerWallet.UpdatedAt = DateTime.Now;
             _context.Transactions.Add(new Transaction
@@ -435,7 +432,6 @@ public class EmployerController : BaseController
                 Description = application.Job.Title
             });
 
-            // 3. Ghi nhan hoa hong he thong
             _context.Transactions.Add(new Transaction
             {
                 WalletId = freelancerWallet.Id,
@@ -446,25 +442,9 @@ public class EmployerController : BaseController
                 Description = $"Phi hoa hong {feeSettings.CommissionPercent}%: {application.Job.Title}"
             });
 
-            // 4. Cap nhat trang thai
             application.Status = ApplicationStatus.COMPLETED;
             application.Job.Status = JobStatus.COMPLETED;
 
-            // Create a Payment record
-            var payment = new Payment
-            {
-                ApplicationId = application.Id,
-                Amount = budget,
-                PaymentMethod = "Wallet",
-                TransactionCode = Guid.NewGuid().ToString("N"),
-                Status = PaymentStatus.PAID,
-                CheckoutUrl = "internal-wallet",
-                PaidAt = DateTime.Now,
-                CreatedAt = DateTime.Now
-            };
-            _context.Payments.Add(payment);
-
-            // 5. Thong bao cho Freelancer
             _context.Notifications.Add(new Notification
             {
                 AccountId = application.FreelancerProfile.AccountId,

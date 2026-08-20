@@ -74,9 +74,9 @@
                 <thead class="table-light border-bottom">
                     <tr class="text-secondary small fw-bold">
                         <th class="ps-4 py-3">Mã giao dịch</th>
-                        <th class="py-3">Công việc</th>
+                        @* <th class="py-3">Công việc</th>
                         <th class="py-3">Nhà tuyển dụng</th>
-                        <th class="py-3">Freelancer</th>
+                        <th class="py-3">Freelancer</th> *@
                         <th class="py-3">Số tiền dự án</th>
                         <th class="py-3">Phí hoa hồng (10%)</th>
                         <th class="py-3 text-center">Phương thức</th>
@@ -96,7 +96,7 @@
                                         #@(payment.TransactionCode.Length > 12 ? payment.TransactionCode.Substring(0, 12) + "..." : payment.TransactionCode)
                                     </code>
                                 </td>
-                                <td>
+                                @* <td>
                                     <div class="fw-bold text-dark">@payment.JobTitle</div>
                                 </td>
                                 <td>
@@ -104,7 +104,7 @@
                                 </td>
                                 <td>
                                     <span class="text-secondary small">@payment.FreelancerName</span>
-                                </td>
+                                </td> *@
                                 <td class="fw-bold text-dark">
                                     @payment.Amount.ToString("N0") đ
                                 </td>

@@ -68,12 +68,17 @@
                             <span id="walletBalanceNav">0 đ</span>
                         </button>
                         <div class="tl-nav-dropdown tl-nav-dropdown--right">
-                            <div class="tl-wallet-balance">
-                                <span class="tl-wallet-balance-label">Số dư ví</span>
-                                <span class="tl-wallet-balance-amount" id="walletBalanceDropdown">0 đ</span>
+                            <div class="tl-wallet-balance d-flex align-items-center justify-content-between">
+                                <div>
+                                    <span class="tl-wallet-balance-label">Số dư ví</span>
+                                    <span class="tl-wallet-balance-amount" id="walletBalanceDropdown">0 đ</span>
+                                </div>
+                                <button type="button" class="btn btn-primary btn-sm w-100" id="walletTopUpBtn">
+                                    <i class="bi bi-wallet2 me-1"></i> Nạp tiền
+                                </button>
                             </div>
-                            <div class="pt-2 border-top mt-2 text-center">
-                                <a href="@(CurrentUser.IsFreelancer ? "/freelancer/transactions" : "/employer/transactions")" class="d-block text-primary fw-semibold small text-decoration-none">
+                            <div class="pt-2 border-top mt-2 d-grid gap-2">
+                                <a href="@(CurrentUser.IsFreelancer ? "/freelancer/transactions" : "/employer/transactions")" class="d-block text-primary fw-semibold small text-decoration-none text-center">
                                     <i class="bi bi-clock-history me-1"></i> Lịch sử giao dịch
                                 </a>
                             </div>
@@ -81,20 +86,20 @@
                     </div>
                 }
 
-                 @if (CurrentUser.IsAuthenticated)
-                 {
-                     <div class="tl-nav-dropdown-wrap ml-3" id="notificationDropdownWrap">
-                         <button class="tl-icon-btn" type="button" aria-label="Notification" id="notificationBellBtn">
-                             <img src="~/image/notification.png" alt="Notification" class="tl-icon-img" />
-                             <span class="tl-bell-dot d-none" id="notificationDot"></span>
-                         </button>
-                         <div class="tl-nav-dropdown tl-nav-dropdown--right" style="width: 320px; max-height: 400px; overflow-y: auto; padding: 15px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);" id="notificationList">
-                             <div class="fw-bold mb-2 pb-2 border-bottom text-dark">Thông báo</div>
-                             <div class="text-center py-3 text-muted" id="noNotificationText">Không có thông báo mới</div>
-                             <div id="notificationItemsContainer"></div>
-                         </div>
-                     </div>
-                 }
+                @if (CurrentUser.IsAuthenticated)
+                {
+                    <div class="tl-nav-dropdown-wrap ml-3" id="notificationDropdownWrap">
+                        <button class="tl-icon-btn" type="button" aria-label="Notification" id="notificationBellBtn">
+                            <img src="~/image/notification.png" alt="Notification" class="tl-icon-img" />
+                            <span class="tl-bell-dot d-none" id="notificationDot"></span>
+                        </button>
+                        <div class="tl-nav-dropdown tl-nav-dropdown--right" style="width: 320px; max-height: 400px; overflow-y: auto; padding: 15px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);" id="notificationList">
+                            <div class="fw-bold mb-2 pb-2 border-bottom text-dark">Thông báo</div>
+                            <div class="text-center py-3 text-muted" id="noNotificationText">Không có thông báo mới</div>
+                            <div id="notificationItemsContainer"></div>
+                        </div>
+                    </div>
+                }
 
 
                 @if (CurrentUser.IsAuthenticated)
@@ -300,6 +305,101 @@
                     })
                     .catch(() => {});
 
+                const openWalletTopUpModal = async () => {
+                    const { value: amount } = await Swal.fire({
+                        title: 'Nạp tiền vào ví',
+                        html: `
+                            <div class="text-start">
+                                <label class="form-label small fw-semibold">Chọn số tiền</label>
+                                <select id="walletTopUpPreset" class="form-select mb-3">
+                                    <option value="100000">100.000 đ</option>
+                                    <option value="200000">200.000 đ</option>
+                                    <option value="500000">500.000 đ</option>
+                                    <option value="1000000" selected>1.000.000 đ</option>
+                                    <option value="2000000">2.000.000 đ</option>
+                                    <option value="custom">Số tiền khác</option>
+                                </select>
+                                <input id="walletTopUpCustom" type="number" min="10000" step="10000" class="form-control" placeholder="Nhập số tiền khác (tối thiểu 10.000 đ)" />
+                            </div>
+                        `,
+                        showCancelButton: true,
+                        confirmButtonText: 'Tạo yêu cầu thanh toán',
+                        cancelButtonText: 'Huỷ',
+                        focusConfirm: false,
+                        preConfirm: () => {
+                            const preset = document.getElementById('walletTopUpPreset')?.value;
+                            const custom = Number(document.getElementById('walletTopUpCustom')?.value || 0);
+                            const selectedAmount = preset === 'custom' ? custom : Number(preset || 0);
+
+                            if (!selectedAmount || selectedAmount < 1000) {
+                                Swal.showValidationMessage('Vui lòng nhập số tiền tối thiểu 1.000 đ.');
+                                return false;
+                            }
+
+                            return selectedAmount;
+                        }
+                    });
+
+                    if (!amount) return;
+
+                    try {
+                        Swal.fire({
+                            title: 'Đang tạo yêu cầu thanh toán...',
+                            allowOutsideClick: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+
+                        const response = await fetch('/payment/create', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({
+                                code: Date.now(),
+                                amount: Number(amount),
+                                description: `CASHIN-${Number(amount).toLocaleString('vi-VN')}`
+                            })
+                        });
+
+                        const data = await response.json().catch(() => ({}));
+                        const qrImage = data?.qrImage;
+                        const checkoutUrl = data?.result?.checkoutUrl;
+
+                        if (!response.ok || !qrImage || !checkoutUrl) {
+                            throw new Error(data?.message || 'Không thể tạo yêu cầu thanh toán.');
+                        }
+
+                        await Swal.fire({
+                            title: 'Quét mã QR để thanh toán',
+                            html: `
+                                <div class="text-center">
+                                    <div class="mb-3">
+                                        <div id="js-qrcode">
+                                            <img src="${qrImage}" alt="QR Code" />
+                                        </div>
+                                    </div>
+                                    <div class="small text-muted mb-2" id="js-qr-text">Số tiền: <strong>${Number(amount).toLocaleString('vi-VN')} đ</strong></div>
+                                    <a href="${checkoutUrl}" target="_blank" rel="noopener" class="btn btn-primary btn-sm">Mở trang thanh toán</a>
+                                </div>
+                            `,
+                            showCloseButton: true,
+                            allowOutsideClick: false,
+                        });
+
+                        location.reload();
+                    } catch (error) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Không thể tạo yêu cầu thanh toán',
+                            text: error.message || 'Vui lòng thử lại sau.'
+                        });
+                    }
+                };
+
+                const walletTopUpBtn = document.getElementById('walletTopUpBtn');
+                if (walletTopUpBtn) {
+                    walletTopUpBtn.addEventListener('click', openWalletTopUpModal);
+                }
+
                 const loadNotifications = () => {
                     fetch("/notifications/list")
                         .then(r => r.json())
@@ -307,16 +407,16 @@
                             const container = document.getElementById("notificationItemsContainer");
                             const noText = document.getElementById("noNotificationText");
                             const dot = document.getElementById("notificationDot");
-                            
+
                             if (!container) return;
                             container.innerHTML = "";
-                            
+
                             let unreadCount = 0;
                             if (data && data.length > 0) {
                                 noText.classList.add("d-none");
                                 data.forEach(n => {
                                     if (!n.isRead) unreadCount++;
-                                    
+
                                     const el = document.createElement("div");
                                     el.className = `p-2 mb-2 rounded border-bottom text-start ${n.isRead ? 'opacity-75 bg-light text-muted' : 'bg-white fw-semibold text-dark'}`;
                                     el.style.fontSize = "13px";
@@ -325,12 +425,12 @@
                                     const formattedContent = (n.content || "")
                                         .replace(/(\+\s*[\d.,]+\s*VND)/gi, '<span class="text-success fw-bold">$1</span>')
                                         .replace(/(\-\s*[\d.,]+\s*VND)/gi, '<span class="text-danger fw-bold">$1</span>');
-                                    
+
                                     el.innerHTML = `
                                         <div style="white-space: pre-line;">${formattedContent}</div>
                                         <div class="text-muted" style="font-size: 11px; margin-top: 4px;">${new Date(n.createdAt).toLocaleString()}</div>
                                     `;
-                                    
+
                                     if (!n.isRead) {
                                         el.addEventListener("click", () => {
                                             fetch(`/notifications/read/${n.id}`, { method: "POST" })
@@ -342,7 +442,7 @@
                             } else {
                                 noText.classList.remove("d-none");
                             }
-                            
+
                             if (unreadCount > 0) {
                                 dot.classList.remove("d-none");
                             } else {
@@ -351,7 +451,7 @@
                         })
                         .catch(() => {});
                 };
-                
+
                 loadNotifications();
                 setInterval(loadNotifications, 30000);
             }

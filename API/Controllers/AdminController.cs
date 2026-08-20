@@ -30,9 +30,9 @@ public class AdminController : BaseController
             .AsQueryable();
         if (status.HasValue)
         {
-            query = query.Where(r => r.Status  == status.Value);
+            query = query.Where(r => r.Status == status.Value);
         }
-        
+
         var totalItems = await query.CountAsync();
         var items = await query
             .Skip((page - 1) * pageSize)
@@ -56,7 +56,7 @@ public class AdminController : BaseController
         if (report == null) return NotFound();
 
         report.Status = (ReportStatus)status;
-        
+
         if ((ReportStatus)status == ReportStatus.RESOLVED || (ReportStatus)status == ReportStatus.REJECTED)
         {
             report.ResolvedAt = DateTime.UtcNow;
@@ -71,28 +71,17 @@ public class AdminController : BaseController
     public async Task<IActionResult> GetPayments([FromQuery] string? keyword, [FromQuery] int page = 1, [FromQuery] int pageSize = 10)
     {
         var query = _context.Payments
-            .Include(p => p.Application)
-                .ThenInclude(a => a.FreelancerProfile)
-                    .ThenInclude(f => f.Account)
-            .Include(p => p.Application)
-                .ThenInclude(a => a.Job)
-                    .ThenInclude(j => j.EmployerProfile)
-                        .ThenInclude(e => e.Account)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(keyword))
         {
             var kw = keyword.Trim().ToLower();
-            query = query.Where(p => 
-                (p.TransactionCode != null && p.TransactionCode.ToLower().Contains(kw)) ||
-                (p.Application.Job.Title != null && p.Application.Job.Title.ToLower().Contains(kw)) ||
-                (p.Application.FreelancerProfile.Account.FullName != null && p.Application.FreelancerProfile.Account.FullName.ToLower().Contains(kw)) ||
-                (p.Application.Job.EmployerProfile.Account.FullName != null && p.Application.Job.EmployerProfile.Account.FullName.ToLower().Contains(kw))
+            query = query.Where(p => (p.TransactionCode != null && p.TransactionCode.ToLower().Contains(kw))
             );
         }
 
         var totalItems = await query.CountAsync();
-        
+
         var payments = await query
             .OrderByDescending(p => p.CreatedAt)
             .Skip((page - 1) * pageSize)
@@ -101,9 +90,6 @@ public class AdminController : BaseController
             {
                 Id = p.Id,
                 TransactionCode = p.TransactionCode,
-                JobTitle = p.Application.Job.Title,
-                EmployerName = p.Application.Job.EmployerProfile.Account.FullName,
-                FreelancerName = p.Application.FreelancerProfile.Account.FullName,
                 Amount = p.Amount,
                 PaymentMethod = p.PaymentMethod,
                 Status = p.Status.ToString(),

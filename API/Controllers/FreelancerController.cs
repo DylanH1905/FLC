@@ -510,8 +510,6 @@ namespace API.Controllers
                 .Value;
 
             var grossEarnings = await _context.Payments
-                .Include(p => p.Application)
-                .Where(p => p.Application.FreelancerProfileId == profile.Id && p.Status == PaymentStatus.PAID)
                 .SumAsync(p => p.Amount);
 
             var commission = grossEarnings * feeSettings.CommissionPercent / 100;
@@ -592,7 +590,9 @@ namespace API.Controllers
             var myJobs = new List<MyJobDto>();
             foreach (var a in application)
             {
-                var payment = await _context.Payments.FirstOrDefaultAsync(p => p.ApplicationId == a.Id);
+                //var payment = await _context.Payments.FirstOrDefaultAsync(p => p.ApplicationId == a.Id);
+                var payment = new Payment() { Status = PaymentStatus.PENDING};
+
                 int employerId = a.Job?.EmployerProfile?.AccountId ?? 0;
                 var isReviewed = false;
                 if (employerId > 0)

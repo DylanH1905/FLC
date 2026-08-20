@@ -94,6 +94,7 @@ namespace API.Controllers
             {
                 WalletId = user.Wallet.Id,
                 Type = TransactionType.DEPOSIT,
+                TransactionCode = TransactionType.DEPOSIT+"-"+ DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 Amount = dto.Amount,
                 BalanceAfter = user.Wallet.Balance,
                 Description = dto.Description ?? "Nap tien tu Finance Manager"
@@ -136,6 +137,7 @@ namespace API.Controllers
             {
                 WalletId = user.Wallet.Id,
                 Type = TransactionType.WITHDRAW,
+                TransactionCode = TransactionType.WITHDRAW + "-"+ DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 Amount = -dto.Amount,
                 BalanceAfter = user.Wallet.Balance,
                 Description = dto.Description ?? "Rut tien tu Finance Manager"

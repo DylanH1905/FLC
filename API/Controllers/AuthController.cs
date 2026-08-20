@@ -28,9 +28,7 @@ namespace API.Controllers
             _emailService = emailService;
         }
 
-        // =========================
-        // REGISTER
-        // =========================
+
         [HttpPost("register")]
         public async Task<IActionResult> Register(RegisterDto dto)
         {
@@ -76,7 +74,6 @@ namespace API.Controllers
                     break;
             }
 
-            // Tao vi ao cho Employer/Freelancer moi
             if (account.RoleId == (int)RoleEnum.EMPLOYER
                 || account.RoleId == (int)RoleEnum.FREELANCER)
             {
@@ -110,9 +107,7 @@ namespace API.Controllers
 
         }
 
-        // =========================
-        // LOGIN
-        // =========================
+
         [HttpPost("login")]
         public async Task<IActionResult> Login(LoginDto dto)
         {
@@ -171,9 +166,6 @@ namespace API.Controllers
             return Ok(new { message = "Change password successfully" });
         }
 
-        // =========================
-        // FORGOT PASSWORD (Yeu cau khoi phuc)
-        // =========================
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword([FromBody] ForgotPasswordDto dto)
         {
@@ -181,21 +173,17 @@ namespace API.Controllers
             var user = await _context.Users.FirstOrDefaultAsync(x => x.Email == email);
 
             
-            // de tranh ke xau do tim email co ton tai trong he thong hay khong.
             if (user == null)
                 return Ok(new { message = "Neu email ton tai tren he thong, ma khoi phuc da duoc gui." });
 
-            // 1. Tao ma OTP 6 so de nguoi dung nhap tren trang dat lai mat khau
             var resetToken = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
-            // 2. Luu Token va thoi gian het han truc tiep vao bang User
            
             user.PasswordResetToken = resetToken;
             user.ResetTokenExpires = DateTime.UtcNow.AddMinutes(15); // Token co hieu luc trong 15 phut
 
             await _context.SaveChangesAsync();
 
-            // 3. GUI EMAIL CHUA MA OTP
             var subject = "Khoi phuc mat khau";
             var body = $@"
         <p>Xin chao <b>{user.FullName}</b>,</p>
@@ -216,14 +204,13 @@ namespace API.Controllers
             });
         }
 
-        // Test endpoint to send an email via configured IEmailService
         [HttpPost("test-email")]
         public async Task<IActionResult> TestEmail()
         {
             try
             {
                 await _emailService.SendEmailAsync(
-                    "hieu81194@gmail.com",
+                    "ductranhoangk35dlnq@gmail.com",
                     "Test Mail",
                     "<h2>Gui thanh cong</h2>"
                 );
@@ -232,15 +219,10 @@ namespace API.Controllers
             }
             catch (Exception ex)
             {
-                // Return full exception for debugging; remove/limit in production
                 return BadRequest(new { error = ex.ToString() });
             }
         }
-// Removed duplicate constructor; single constructor now includes IEmailService.
 
-        // =========================
-        // RESET PASSWORD (Xac nhan doi mat khau moi)
-        // =========================
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
         {
@@ -250,16 +232,13 @@ namespace API.Controllers
             if (user == null)
                 return BadRequest("Yeu cau khong hop le.");
 
-            // Kiem tra Token khop khong va da het han chua
             if (user.PasswordResetToken != dto.Token.Trim() || user.ResetTokenExpires < DateTime.UtcNow)
             {
                 return BadRequest("Ma xac thuc khong chinh xac hoac da het han.");
             }
 
-            // Tien hanh doi mat khau moi (Bcryt mat khau bang BCrypt tuong tu nhu luc Register)
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
 
-            // Xoa token sau khi da su dung thanh cong de tranh dung lai
             user.PasswordResetToken = null;
             user.ResetTokenExpires = null;
 
