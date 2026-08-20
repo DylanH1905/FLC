@@ -281,9 +281,6 @@ namespace BusinessObjects.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<int>("ApplicationId")
-                        .HasColumnType("int");
-
                     b.Property<string>("CheckoutUrl")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -312,8 +309,6 @@ namespace BusinessObjects.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("ApplicationId");
 
                     b.ToTable("Payments");
                 });
@@ -461,6 +456,10 @@ namespace BusinessObjects.Migrations
 
                     b.Property<int?>("JobId")
                         .HasColumnType("int");
+
+                    b.Property<string>("TransactionCode")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("Type")
                         .HasColumnType("int");
@@ -663,17 +662,6 @@ namespace BusinessObjects.Migrations
                         .IsRequired();
 
                     b.Navigation("Account");
-                });
-
-            modelBuilder.Entity("BusinessObjects.Models.Payment", b =>
-                {
-                    b.HasOne("BusinessObjects.Models.Application", "Application")
-                        .WithMany()
-                        .HasForeignKey("ApplicationId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Application");
                 });
 
             modelBuilder.Entity("BusinessObjects.Models.Report", b =>

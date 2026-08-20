@@ -10,8 +10,9 @@ namespace BusinessObjects.Models
         JOB_PAYMENT = 2,        // Employer tra tien cho Job
         JOB_EARNING = 3,        // Freelancer nhan tien
         COMMISSION_FEE = 4,     // Hoa hong he thong
-        DEPOSIT = 5,            // Nap tien (FM)
-        WITHDRAW = 6,           // Rut tien (FM)
+        DEPOSIT = 5,            // Nap tien (FM acrion)
+        WITHDRAW = 6,           // Rut tien (FM action)
+        TOPUP = 7               // Nap tien (3th Payment)
     }
 
     public class Transaction
@@ -26,6 +27,8 @@ namespace BusinessObjects.Models
         public TransactionType Type { get; set; }
 
         public decimal Amount { get; set; }
+        
+        public string TransactionCode { get; set; }
 
         public decimal BalanceAfter { get; set; }
 

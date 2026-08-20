@@ -14,12 +14,10 @@ namespace BusinessObjects.Models
         [Key]
         public int Id { get; set; }
 
-        public int ApplicationId { get; set; }
-
         public decimal Amount { get; set; }
 
         [StringLength(50)]
-        public string PaymentMethod { get; set; } // PayOS
+        public string PaymentMethod { get; set; }
 
         [StringLength(100)]
         public string TransactionCode { get; set; }
@@ -27,15 +25,12 @@ namespace BusinessObjects.Models
         [StringLength(50)]
         public PaymentStatus Status { get; set; } 
 
-        public long? OrderCode { get; set; } // PayOS orderCode
+        public long? OrderCode { get; set; }
 
         public string CheckoutUrl { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public DateTime? PaidAt { get; set; }
-
-        [ForeignKey("ApplicationId")]
-        public Application Application { get; set; }
     }
 }
