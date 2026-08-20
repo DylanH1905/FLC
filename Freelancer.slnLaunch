@@ -1,6 +1,6 @@
 [
   {
-    "Name": "Run With Swagger",
+    "Name": "Client + API",
     "Projects": [
       {
         "Path": "API\\API.csproj",
@@ -15,7 +15,7 @@
     ]
   },
   {
-    "Name": "Run Without Swagger",
+    "Name": "Client + Hidden API",
     "Projects": [
       {
         "Path": "API\\API.csproj",
