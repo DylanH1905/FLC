@@ -34,5 +34,16 @@ namespace API.Services.Payment
 
             return result;
         }
+
+
+        public string GetQrImage(CreatePaymentLinkResponse response)
+        {
+            var bin = response.Bin;
+            var accountNumber = response.AccountNumber;
+            var description = response.Description;
+            var amount = response.Amount;
+
+            return $"https://img.vietqr.io/image/{bin}-{accountNumber}-vietqr_pro.jpg?addInfo={description}&amount={amount}";
+        }
     }
 }

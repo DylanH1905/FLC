@@ -9,5 +9,7 @@ namespace API.Services.Payment
             long orderCode,
             int amount,
             string description);
+
+        string GetQrImage(CreatePaymentLinkResponse response);
     }
 }
