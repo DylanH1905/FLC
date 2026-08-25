@@ -14,6 +14,8 @@ namespace BusinessObjects.Models
         [Key]
         public int Id { get; set; }
 
+        public int UserId { get; set; }
+
         public decimal Amount { get; set; }
 
         [StringLength(50)]
@@ -32,5 +34,9 @@ namespace BusinessObjects.Models
         public DateTime CreatedAt { get; set; } = DateTime.Now;
 
         public DateTime? PaidAt { get; set; }
+
+
+        [ForeignKey(nameof(UserId))]
+        public User User { get; set; }
     }
 }

@@ -3,12 +3,13 @@ using API.Services.Payment;
 using AutoMapper;
 using BusinessObjects;
 using BusinessObjects.Common;
+using BusinessObjects.Enums;
 using BusinessObjects.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using PayOS;
 using PayOS.Models.V2.PaymentRequests;
-using System.Data.Entity;
 
 namespace API.Controllers
 {
@@ -28,7 +29,7 @@ namespace API.Controllers
         public async Task<IActionResult> Create([FromBody] CreatePaymentRequest request)
         {
             var wallet = await _context.Wallets.Where(w => w.UserId == _user.UserId).FirstAsync();
-            
+
             if (wallet == null)
             {
                 return NotFound();
@@ -36,23 +37,29 @@ namespace API.Controllers
 
             var orderCode = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
-
-            var transaction = new Transaction()
-            {
-                Amount = request.Amount,
-                Type = TransactionType.TOPUP,
-                TransactionCode = $"TOPUP-{orderCode}",
-                WalletId = wallet.Id,
-            };
-
             var result = await _payOSService
                 .CreatePaymentLink(
                     orderCode,
                     request.Amount,
-                    request.Description
+                    $"TOPUP-{orderCode}"
                 );
 
             var qrImage = _payOSService.GetQrImage(result);
+
+            var payment = new Payment()
+            {
+                Amount = request.Amount,
+                CheckoutUrl = result.CheckoutUrl,
+                OrderCode = orderCode,
+                TransactionCode = $"TOPUP-{orderCode}",
+                PaymentMethod = "PayOS", // Quản lý Method sau
+                Status = PaymentStatus.PENDING,
+                UserId = _user.UserId,
+            };
+
+
+            _context.Payments.Add(payment);
+            await _context.SaveChangesAsync();
 
             return Ok(new
             {

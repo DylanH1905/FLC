@@ -1,8 +1,10 @@
 using API.Configurations;
+using API.Queues;
 using API.Services;
 using API.Services.Auth;
 using API.Services.Memory;
 using API.Services.Payment;
+using API.Workers;
 using BusinessObjects;
 using BusinessObjects.Enums;
 using BusinessObjects.Mapping;
@@ -171,6 +173,14 @@ builder.Services.AddScoped<IPayOSService, PayOSService>();
 
 builder.Services.AddMemoryCache();
 builder.Services.AddScoped<ICacheService, CacheService>();
+
+builder.Services.AddSingleton<IPaymentWebhookQueue, PaymentWebhookQueue>();
+
+builder.Services.AddScoped<IPaymentWebhookService, PaymentWebhookService>();
+
+builder.Services.AddHostedService<
+    PaymentWebhookWorker
+>();
 
 var webRootPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
 if (!Directory.Exists(webRootPath))

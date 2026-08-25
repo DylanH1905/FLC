@@ -1,5 +1,6 @@
 using API.Configurations;
 using API.Helpers;
+using API.Queues;
 using API.Services.Auth;
 using AutoMapper;
 using BusinessObjects;
@@ -24,11 +25,13 @@ namespace API.Controllers
 
         private readonly PayOSSettings _settings;
         private readonly ILogger<PayOSController> _logger;
+        private readonly IPaymentWebhookQueue _queue;
 
-        public PayOSController(AppDbContext context, IMapper mapper, IUserService user, IOptions<PayOSSettings> settings, ILogger<PayOSController> logger) : base(context, mapper, user)
+        public PayOSController(AppDbContext context, IMapper mapper, IUserService user, IOptions<PayOSSettings> settings, ILogger<PayOSController> logger, IPaymentWebhookQueue queue) : base(context, mapper, user)
         {
             _settings = settings.Value;
             _logger = logger;
+            _queue = queue;
         }
 
         [HttpPost("webhook")]
@@ -36,66 +39,69 @@ namespace API.Controllers
         {
             try
             {
-                if (!body.TryGetProperty("data", out JsonElement dataElement) ||
-                    !body.TryGetProperty("signature", out JsonElement signatureElement))
+                _logger.LogInformation(
+                    "PayOS webhook received: {body}",
+                    body.GetRawText()
+                );
+
+                if (!body.TryGetProperty(
+                        "data",
+                        out var dataElement) ||
+                    !body.TryGetProperty(
+                        "signature",
+                        out var signatureElement))
                 {
-                    _logger.LogWarning("Invalid webhook payload structure");
                     return BadRequest("Invalid payload");
                 }
 
-                string signature = signatureElement.GetString() ?? "";
+                var signature =
+                    signatureElement.GetString() ?? "";
 
-                bool isValid = PayOSSignatureHelper.Verify(dataElement, signature, _settings.ChecksumKey);
+                var isValid = PayOSSignatureHelper.Verify(dataElement, signature, _settings.ChecksumKey);
 
                 if (!isValid)
                 {
-                    _logger.LogWarning("Invalid PayOS signature received");
+                    _logger.LogWarning("Invalid PayOS signature");
+
                     return Unauthorized();
                 }
 
-                var webhookData = JsonSerializer.Deserialize<PayOSWebhookData>(
-                    dataElement.GetRawText(),
-                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
-                );
+                var webhookData =
+                    JsonSerializer.Deserialize<PayOSWebhookData>(
+                        dataElement.GetRawText(),
+                        new JsonSerializerOptions
+                        {
+                            PropertyNameCaseInsensitive = true
+                        }
+                    );
 
                 if (webhookData == null)
                 {
-                    return BadRequest("Cannot parse payment data");
+                    return BadRequest(
+                        "Cannot parse payment data"
+                    );
                 }
 
-                var payment = await _context.Payments
-                    .FirstOrDefaultAsync(x => x.TransactionCode == webhookData.orderCode.ToString());
+                await _queue.EnqueueAsync(webhookData);
 
-                if (payment == null)
+                _logger.LogInformation(
+                    "PayOS webhook queued. OrderCode: {OrderCode}",
+                    webhookData.orderCode
+                );
+
+                return Ok(new
                 {
-                    _logger.LogWarning("Payment not found for OrderCode: {OrderCode}", webhookData.orderCode);
-                    return Ok(); 
-                }
-
-                if (payment.Status == PaymentStatus.PAID)
-                {
-                    return Ok();
-                }
-
-                payment.Status = webhookData.code == "00" ? PaymentStatus.PAID : PaymentStatus.FAILED;
-                payment.PaidAt = DateTime.UtcNow;   // Better to use UTC
-
-                if (webhookData.code == "00")
-                {
-
-                }
-
-                await _context.SaveChangesAsync();
-
-                _logger.LogInformation("Payment processed successfully. OrderCode: {OrderCode}, Status: {Status}",
-                    webhookData.orderCode, payment.Status);
-
-                return Ok();
+                    success = true
+                });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error processing PayOS webhook. Body: {Body}", body.GetRawText());
-                return StatusCode(500, "Internal server error");
+                _logger.LogError(
+                    ex,
+                    "Error receiving PayOS webhook"
+                );
+
+                return StatusCode(500);
             }
         }
 
