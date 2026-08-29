@@ -18,21 +18,21 @@
             </p>
         </div>
         
-        <div class="btn-group rounded-pill overflow-hidden border p-1 bg-light shadow-2xs" role="group">
+        <div class="btn-group rounded-pill overflow-hidden border p-1 bg-light shadow-2xs d-flex gap-1" role="group">
             <a href="/admin/report-list" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == null ? "btn-primary shadow-sm" : "btn-light text-secondary border-0")">
-                Tất cả
+                All
             </a>
             <a href="/admin/report-list?status=@((int)ReportStatus.PENDING)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.PENDING ? "btn-warning text-dark shadow-sm" : "btn-light text-secondary border-0")">
-                Chờ xử lý
+                Pending
             </a>
             <a href="/admin/report-list?status=@((int)ReportStatus.REVIEWING)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.REVIEWING ? "btn-info text-white shadow-sm" : "btn-light text-secondary border-0")">
-                Đang xem xét
+                Reviewing
             </a>
             <a href="/admin/report-list?status=@((int)ReportStatus.RESOLVED)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.RESOLVED ? "btn-success shadow-sm" : "btn-light text-secondary border-0")">
-                Đã giải quyết
+                Resolved
             </a>
             <a href="/admin/report-list?status=@((int)ReportStatus.REJECTED)" class="btn btn-sm px-3 rounded-pill fw-medium @(currentStatus == ReportStatus.REJECTED ? "btn-danger shadow-sm" : "btn-light text-secondary border-0")">
-                Đã từ chối
+                Rejected
             </a>
         </div>
     </div>
@@ -82,31 +82,31 @@
                                     @if (report.Status == ReportStatus.PENDING)
                                     {
                                         <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
-                                            <i class="bi bi-clock-history me-1"></i>Chờ xử lý
+                                            <i class="bi bi-clock-history me-1"></i>Pending
                                         </span>
                                     }
                                     else if (report.Status == ReportStatus.REVIEWING)
                                     {
                                         <span class="badge bg-info text-white px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
-                                            <i class="bi bi-search me-1"></i>Đang xem xét
+                                            <i class="bi bi-search me-1"></i>Reviewing
                                         </span>
                                     }
                                     else if (report.Status == ReportStatus.RESOLVED)
                                     {
                                         <span class="badge bg-success text-white px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
-                                            <i class="bi bi-check-circle me-1"></i>Đã giải quyết
+                                            <i class="bi bi-check-circle me-1"></i>Resolved
                                         </span>
                                     }
                                     else if (report.Status == ReportStatus.REJECTED)
                                     {
                                         <span class="badge bg-secondary text-white px-2.5 py-1 rounded-pill fw-medium" style="font-size: 0.78rem;">
-                                            <i class="bi bi-x-circle me-1"></i>Đã từ chối
+                                            <i class="bi bi-x-circle me-1"></i>Rejected
                                         </span>
                                     }
                                 </td>
                                 <td class="text-end pe-4">
                                     <button class="btn btn-sm btn-outline-primary rounded-pill px-3 shadow-none fw-medium" type="button" data-bs-toggle="modal" data-bs-target="#reportModal-@report.Id">
-                                        <i class="bi bi-eye me-1"></i> Xử lý
+                                        <i class="bi bi-eye me-1"></i> Handle
                                     </button>
                                 </td>
                             </tr>
@@ -116,7 +116,7 @@
                                     <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden text-start">
                                         <div class="modal-header bg-light border-bottom-0 pb-0">
                                             <h5 class="modal-title fw-bold text-dark" id="reportModalLabel-@report.Id">
-                                                <i class="bi bi-info-circle-fill text-primary me-2"></i>Chi tiết báo cáo #@report.Id
+                                                <i class="bi bi-info-circle-fill text-primary me-2"></i>Report Details #@report.Id
                                             </h5>
                                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                         </div>
