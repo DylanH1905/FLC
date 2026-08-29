@@ -20,4 +20,3 @@ The product scope includes:
 - Admin dashboard for analytics and user/job management
 - Finance operations for account balance adjustments
 
-This project is implemented as a .NET Core backend with MVC/Razor client and SQL database support, following a role-based architecture for Admin, Employer, Freelancer, and Finance Manager.
