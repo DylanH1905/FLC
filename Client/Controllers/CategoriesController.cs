@@ -55,7 +55,7 @@ namespace Client.Controllers
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                TempData["Error"] = "Tên ngành nghề không được để trống!";
+                TempData["Error"] = "Category name cannot be empty!";
                 return RedirectToAction("Index");
             }
 
@@ -64,16 +64,16 @@ namespace Client.Controllers
                 var success = await PostAsync<object, object>("api/categories", new { Name = name.Trim() });
                 if (success != null)
                 {
-                    TempData["Success"] = "Thêm ngành nghề thành công!";
+                    TempData["Success"] = "Category added successfully!";
                 }
                 else
                 {
-                    TempData["Error"] = "Thêm ngành nghề thất bại.";
+                    TempData["Error"] = "Failed to add category.";
                 }
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Đã xảy ra lỗi: " + ParseErrorMessage(ex.Message);
+                TempData["Error"] = "An error occurred: " + ParseErrorMessage(ex.Message);
             }
 
             return RedirectToAction("Index");
@@ -84,18 +84,18 @@ namespace Client.Controllers
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                TempData["Error"] = "Tên ngành nghề không được để trống!";
+                TempData["Error"] = "Category name cannot be empty!";
                 return RedirectToAction("Index");
             }
 
             try
             {
                 await PutOrThrowAsync($"api/categories/{id}", new { Name = name.Trim() });
-                TempData["Success"] = "Cập nhật ngành nghề thành công!";
+                TempData["Success"] = "Category updated successfully!";
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Đã xảy ra lỗi: " + ParseErrorMessage(ex.Message);
+                TempData["Error"] = "An error occurred: " + ParseErrorMessage(ex.Message);
             }
 
             return RedirectToAction("Index");
@@ -109,16 +109,16 @@ namespace Client.Controllers
                 var success = await DeleteAsync($"api/categories/{id}");
                 if (success)
                 {
-                    TempData["Success"] = "Xóa ngành nghề thành công!";
+                    TempData["Success"] = "Category deleted successfully!";
                 }
                 else
                 {
-                    TempData["Error"] = "Xóa ngành nghề thất bại.";
+                    TempData["Error"] = "Failed to delete category.";
                 }
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Đã xảy ra lỗi: " + ParseErrorMessage(ex.Message);
+                TempData["Error"] = "An error occurred: " + ParseErrorMessage(ex.Message);
             }
 
             return RedirectToAction("Index");

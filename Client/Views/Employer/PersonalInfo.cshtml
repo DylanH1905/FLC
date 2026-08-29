@@ -1,7 +1,7 @@
 @model Client.Models.Employer.EmployerPersonalInfoViewModel
 
 @{
-    ViewBag.Title = "Thông tin công ty";
+    ViewBag.Title = "Company Information";
     Layout = "_Layout";
 }
 
@@ -11,7 +11,7 @@
         @await Html.PartialAsync("_EmployerSidebar", "PersonalInfo")
 
         <div class="fl-settings-content">
-            <div class="fl-content-header">Thông tin công ty & tài khoản</div>
+            <div class="fl-content-header">Company & Account Information</div>
             
             <form asp-action="PersonalInfoEdit" asp-controller="Employer" method="post" enctype="multipart/form-data">
                 <div class="fl-info-grid">

@@ -1,6 +1,6 @@
 @model List<BusinessObjects.DTOs.MyJobDto>
 @{
-    ViewData["Title"] = "Dự án của tôi";
+    ViewData["Title"] = "My Jobs";
     Layout = "_Layout";
 }
 
@@ -12,8 +12,8 @@
         <div class="fl-settings-content">
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <div>
-                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase me-2 text-primary"></i>Dự án của tôi</h4>
-                    <p class="text-muted mb-0 small">Quản lý và theo dõi tiến độ các công việc bạn đã nhận</p>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase me-2 text-primary"></i>My Jobs</h4>
+                    <p class="text-muted mb-0 small">Manage and track the progress of the jobs you have accepted</p>
                 </div>
             </div>
 
@@ -35,17 +35,17 @@
             <ul class="nav nav-tabs fw-semibold mb-3" id="myJobTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="active-tab" data-bs-toggle="tab" data-bs-target="#active" type="button" role="tab">
-                        <i class="bi bi-play-circle me-1"></i>Đang thực hiện
+                        <i class="bi bi-play-circle me-1"></i>In Progress
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" role="tab">
-                        <i class="bi bi-check2-circle me-1"></i>Hoàn thành / Chờ thanh toán
+                        <i class="bi bi-check2-circle me-1"></i>Completed / Pending Payment
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="archived-tab" data-bs-toggle="tab" data-bs-target="#archived" type="button" role="tab">
-                        <i class="bi bi-archive me-1"></i>Lưu trữ / Từ chối
+                        <i class="bi bi-archive me-1"></i>Archived / Rejected
                     </button>
                 </li>
             </ul>
@@ -63,7 +63,7 @@
                     {
                         <div class="text-center py-5 text-muted">
                             <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-                            <p class="mb-0">Không có dự án nào đang thực hiện</p>
+                            <p class="mb-0">No projects are currently in progress</p>
                         </div>
                     }
                 </div>
@@ -80,7 +80,7 @@
                     {
                         <div class="text-center py-5 text-muted">
                             <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-                            <p class="mb-0">Chưa có dự án hoàn thành hoặc chờ thanh toán</p>
+                            <p class="mb-0">No completed or pending payment projects</p>
                         </div>
                     }
                 </div>
@@ -97,7 +97,7 @@
                     {
                         <div class="text-center py-5 text-muted">
                             <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-                            <p class="mb-0">Không có dự án nào trong mục lưu trữ</p>
+                            <p class="mb-0">No projects in the archived section</p>
                         </div>
                     }
                 </div>
@@ -115,36 +115,36 @@
         <div class="modal-content">
             <form asp-action="CreateReview" asp-controller="Freelancer" method="post">
                 <div class="modal-header">
-                    <h5 class="modal-title">Đánh giá nhà tuyển dụng</h5>
+                    <h5 class="modal-title">Review Employer</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
                     <input type="hidden" name="RevieweeId" id="revieweeId" />
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Nhà tuyển dụng</label>
+                        <label class="form-label fw-bold">Employer</label>
                         <p id="revieweeName" class="form-control-plaintext"></p>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Số sao (1-5)</label>
+                        <label class="form-label fw-bold">Rating (1-5)</label>
                         <select name="Rating" class="form-select" required>
-                            <option value="5" selected>5 ⭐⭐⭐⭐⭐ (Rất tốt)</option>
-                            <option value="4">4 ⭐⭐⭐⭐ (Tốt)</option>
-                            <option value="3">3 ⭐⭐⭐ (Bình thường)</option>
-                            <option value="2">2 ⭐⭐ (Kém)</option>
-                            <option value="1">1 ⭐ (Rất kém)</option>
+                            <option value="5" selected>5 ⭐⭐⭐⭐⭐ (Excellent)</option>
+                            <option value="4">4 ⭐⭐⭐⭐ (Good)</option>
+                            <option value="3">3 ⭐⭐⭐ (Average)</option>
+                            <option value="2">2 ⭐⭐ (Poor)</option>
+                            <option value="1">1 ⭐ (Very Poor)</option>
                         </select>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Nhận xét chi tiết</label>
-                        <textarea name="Comment" class="form-control" rows="3" required placeholder="Nhập cảm nhận của bạn về nhà tuyển dụng này..."></textarea>
+                        <label class="form-label fw-bold">Detailed Review</label>
+                        <textarea name="Comment" class="form-control" rows="3" required placeholder="Enter your feedback about this employer..."></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
                 </div>
             </form>
         </div>

@@ -54,7 +54,7 @@ namespace Client.Controllers
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                TempData["Error"] = "Tên kỹ năng không được để trống!";
+                TempData["Error"] = "The skill name cannot be empty!";
                 return RedirectToAction("Index");
             }
 
@@ -63,16 +63,16 @@ namespace Client.Controllers
                 var success = await PostAsync<object, object>("api/skills", new { Name = name });
                 if (success != null)
                 {
-                    TempData["Success"] = "Thêm kỹ năng thành công!";
+                    TempData["Success"] = "Skill added successfully!";
                 }
                 else
                 {
-                    TempData["Error"] = "Thêm kỹ năng thất bại.";
+                    TempData["Error"] = "Failed to add skill.";
                 }
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Đã xảy ra lỗi: " + ParseErrorMessage(ex.Message);
+                TempData["Error"] = "An error occurred: " + ParseErrorMessage(ex.Message);
             }
 
             return RedirectToAction("Index");
@@ -83,18 +83,18 @@ namespace Client.Controllers
         {
             if (string.IsNullOrWhiteSpace(name))
             {
-                TempData["Error"] = "Tên kỹ năng không được để trống!";
+                TempData["Error"] = "The skill name cannot be empty!";
                 return RedirectToAction("Index");
             }
 
             try
             {
                 await PutOrThrowAsync($"api/skills/{id}", new { Name = name });
-                TempData["Success"] = "Cập nhật kỹ năng thành công!";
+                TempData["Success"] = "Skill updated successfully!";
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Đã xảy ra lỗi: " + ParseErrorMessage(ex.Message);
+                TempData["Error"] = "An error occurred: " + ParseErrorMessage(ex.Message);
             }
 
             return RedirectToAction("Index");
@@ -108,16 +108,16 @@ namespace Client.Controllers
                 var success = await DeleteAsync($"api/skills/{id}");
                 if (success)
                 {
-                    TempData["Success"] = "Xóa kỹ năng thành công!";
+                    TempData["Success"] = "Skill deleted successfully!";
                 }
                 else
                 {
-                    TempData["Error"] = "Xóa kỹ năng thất bại.";
+                    TempData["Error"] = "Failed to delete skill.";
                 }
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Đã xảy ra lỗi: " + ParseErrorMessage(ex.Message);
+                TempData["Error"] = "An error occurred: " + ParseErrorMessage(ex.Message);
             }
 
             return RedirectToAction("Index");

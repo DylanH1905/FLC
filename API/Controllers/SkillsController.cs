@@ -108,13 +108,13 @@ namespace API.Controllers
         {
             if (string.IsNullOrWhiteSpace(skill.Name))
             {
-                return BadRequest(new { message = "Ten ky nang khong duoc de trong!" });
+                return BadRequest(new { message = "Skill name cannot be empty!" });
             }
 
             var trimmedName = skill.Name.Trim().ToLower();
             if (await _context.Skills.AnyAsync(s => s.Name.Trim().ToLower() == trimmedName))
             {
-                return BadRequest(new { message = "Ky nang nay da ton tai!" });
+                return BadRequest(new { message = "This skill already exists!" });
             }
 
             _context.Skills.Add(skill);
@@ -134,7 +134,7 @@ namespace API.Controllers
         {
             if (string.IsNullOrWhiteSpace(updatedSkill.Name))
             {
-                return BadRequest(new { message = "Ten ky nang khong duoc de trong!" });
+                return BadRequest(new { message = "Skill name cannot be empty!" });
             }
 
             var skill = await _context.Skills
@@ -151,7 +151,7 @@ namespace API.Controllers
             var trimmedName = updatedSkill.Name.Trim().ToLower();
             if (await _context.Skills.AnyAsync(s => s.Id != id && s.Name.Trim().ToLower() == trimmedName))
             {
-                return BadRequest(new { message = "Ky nang nay da ton tai!" });
+                return BadRequest(new { message = "This skill already exists!" });
             }
 
             skill.Name = updatedSkill.Name;

@@ -70,7 +70,7 @@ namespace API.Controllers
             var reviewerName = await _context.Users
                 .Where(u => u.Id == reviewerId)
                 .Select(u => u.FullName)
-                .FirstOrDefaultAsync() ?? "mot nguoi dung";
+                .FirstOrDefaultAsync() ?? "Anonymous";
 
             _context.Reviews.Add(review);
             
@@ -78,7 +78,7 @@ namespace API.Controllers
             _context.Notifications.Add(new Notification
             {
                 AccountId = revieweeId,
-                Content = $"Ban nhan duoc mot danh gia moi ({dto.Rating} sao) tu {reviewerName}."
+                Content = $"You have received a new review ({dto.Rating} stars) from {reviewerName}."
             });
 
             await _context.SaveChangesAsync();

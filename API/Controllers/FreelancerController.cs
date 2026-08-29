@@ -17,19 +17,10 @@ namespace API.Controllers
     [Route("api/freelancer")]
     [ApiController]
     [Authorize(Roles = "FREELANCER")]
-    public class FreelancerController : ControllerBase
+    public class FreelancerController : BaseController
     {
-        private readonly AppDbContext _context;
-        private readonly IMapper _mapper;
-        private readonly IUserService _user;
-        private readonly IWebHostEnvironment _env;
-
-        public FreelancerController(AppDbContext context, IMapper mapper, IUserService user, IWebHostEnvironment env)
+        public FreelancerController(AppDbContext context, IMapper mapper, IUserService user) : base(context, mapper, user)
         {
-            _context = context;
-            _mapper = mapper;
-            _user = user;
-            _env = env;
         }
 
         [HttpGet("personal-info")]
@@ -329,7 +320,7 @@ namespace API.Controllers
                 .Include(j => j.EmployerProfile).ThenInclude(e => e.Account)
                 .FirstOrDefaultAsync(j => j.Id == id && j.Status == JobStatus.ACTIVE && (j.EmployerProfile == null || j.EmployerProfile.Account == null || j.EmployerProfile.Account.IsActive));
 
-            if (job == null) return NotFound("Công việc không tồn tại hoặc nhà tuyển dụng đã bị khóa tài khoản.");
+            if (job == null) return NotFound("The job does not exist or the employer's account has been deactivated.");
 
             var employerPostedJobsCount = await _context.Jobs
                 .CountAsync(j => j.EmployerProfileId == job.EmployerProfileId && j.Status == JobStatus.ACTIVE);
@@ -371,7 +362,7 @@ namespace API.Controllers
                 .Include(j => j.EmployerProfile).ThenInclude(e => e.Account)
                 .FirstOrDefaultAsync(j => j.Id == dto.JobId);
             if (job == null || job.Status != JobStatus.ACTIVE || (job.EmployerProfile?.Account != null && !job.EmployerProfile.Account.IsActive))
-                return BadRequest("Công việc không còn khả dụng hoặc nhà tuyển dụng đã bị khóa tài khoản.");
+                return BadRequest("The job is no longer available or the employer's account has been deactivated.");
 
             if (job.Deadline.HasValue && job.Deadline.Value < DateTime.Now)
                 return BadRequest("Job has expired (deadline passed).");
@@ -597,7 +588,6 @@ namespace API.Controllers
                 var isReviewed = false;
                 if (employerId > 0)
                 {
-                    // Check if Freelancer (userId) has reviewed the Employer (employerId)
                     isReviewed = await _context.Reviews.AnyAsync(r =>
                         r.ReviewerId == userId && r.RevieweeId == employerId);
                 }
@@ -670,7 +660,7 @@ namespace API.Controllers
             };
             _context.Reports.Add(report);
             await _context.SaveChangesAsync();
-            return Ok(new { message = "Báo cáo vi phạm đã được gửi thành công. Ban quản trị sẽ sớm xem xét." });
+            return Ok(new { message = "The report has been successfully submitted. The administration will review it shortly." });
         }
 
         [HttpGet("reviews")]

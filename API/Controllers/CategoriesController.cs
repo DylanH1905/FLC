@@ -15,7 +15,6 @@ namespace API.Controllers
         {
         }
 
-        // GET: api/categories
         [HttpGet]
         public async Task<ActionResult<IEnumerable<Category>>>
             GetCategories()
@@ -27,7 +26,6 @@ namespace API.Controllers
             return Ok(categories);
         }
 
-        // GET: api/categories/1
         [HttpGet("{id}")]
         public async Task<ActionResult<Category>>
             GetCategory(int id)
@@ -46,7 +44,6 @@ namespace API.Controllers
             return Ok(category);
         }
 
-        // POST: api/categories
         [HttpPost]
         public async Task<ActionResult<Category>>
             CreateCategory(
@@ -74,7 +71,6 @@ namespace API.Controllers
             );
         }
 
-        // PUT: api/categories/1
         [HttpPut("{id}")]
         public async Task<ActionResult>
             UpdateCategory(
@@ -102,7 +98,6 @@ namespace API.Controllers
             });
         }
 
-        // DELETE: api/categories/1
         [HttpDelete("{id}")]
         public async Task<ActionResult>
             DeleteCategory(int id)

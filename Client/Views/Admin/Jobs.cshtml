@@ -3,7 +3,7 @@
 @model ListJobsViewModel
 
 @{
-    ViewBag.Title = "Quản lý việc làm";
+    ViewBag.Title = "Job Management";
     Layout = "_Layout";
     var keyword = Model?.Filter?.Keyword;
 }
@@ -12,9 +12,9 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
             <h4 class="fw-bold text-dark mb-1">
-                <i class="bi bi-briefcase text-primary me-2"></i>Quản lý tin tuyển dụng
+                <i class="bi bi-briefcase text-primary me-2"></i>Job Management
             </h4>
-            <p class="text-muted small mb-0">Quản trị danh sách, duyệt, ẩn/hiện hoặc khóa các tin tuyển dụng vi phạm</p>
+            <p class="text-muted small mb-0">Manage the list, approve, hide/show, or lock violating job postings</p>
         </div>
     </div>
 
@@ -23,20 +23,20 @@
             <div class="col-md-7">
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                    <input asp-for="Filter.Keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm kiếm theo tiêu đề công việc..." />
+                    <input asp-for="Filter.Keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Search by job title..." />
                 </div>
             </div>
             <div class="col-md-3">
                 <select asp-for="Filter.SortBy" class="form-select bg-light border rounded-3">
-                    <option value="id_desc">ID (Cao &rarr; Thấp)</option>
-                    <option value="id_asc">ID (Thấp &rarr; Cao)</option>
-                    <option value="name_asc">Tên (A &rarr; Z)</option>
-                    <option value="name_desc">Tên (Z &rarr; A)</option>
+                    <option value="id_desc">ID (Descending)</option>
+                    <option value="id_asc">ID (Ascending)</option>
+                    <option value="name_asc">Name (A &rarr; Z)</option>
+                    <option value="name_desc">Name (Z &rarr; A)</option>
                 </select>
             </div>
             <div class="col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm">
-                    Lọc tin
+                    Filter Jobs
                 </button>
                 @if (!string.IsNullOrWhiteSpace(keyword))
                 {
@@ -54,12 +54,12 @@
                 <thead class="table-light border-bottom">
                     <tr class="text-secondary small fw-bold">
                         <th class="ps-4 py-3" style="width: 80px;">ID</th>
-                        <th class="py-3">Tiêu đề công việc</th>
-                        <th class="py-3">Nhà tuyển dụng</th>
-                        <th class="py-3">Ngân sách (VNĐ)</th>
-                        <th class="py-3">Hạn chót</th>
-                        <th class="py-3">Trạng thái</th>
-                        <th class="text-end pe-4 py-3">Hành động</th>
+                        <th class="py-3">Job Title</th>
+                        <th class="py-3">Employer</th>
+                        <th class="py-3">Budget (VND)</th>
+                        <th class="py-3">Deadline</th>
+                        <th class="py-3">Status</th>
+                        <th class="text-end pe-4 py-3">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="border-top-0">
@@ -84,19 +84,19 @@
                                     @job.Budget.ToString("N0") đ
                                 </td>
                                 <td class="small text-muted">
-                                    @(job.Deadline.HasValue ? job.Deadline.Value.ToString("dd/MM/yyyy") : "Khống hạn")
+                                    @(job.Deadline.HasValue ? job.Deadline.Value.ToString("dd/MM/yyyy") : "")
                                 </td>
                                 <td>
                                     @if (job.Status == JobStatus.ACTIVE)
                                     {
                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
-                                            <i class="bi bi-check-circle-fill me-1"></i>Hoạt động
+                                            <i class="bi bi-check-circle-fill me-1"></i>Active
                                         </span>
                                     }
                                     else if (job.Status == JobStatus.DELETED)
                                     {
                                         <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
-                                            <i class="bi bi-lock-fill me-1"></i>Đã khóa
+                                            <i class="bi bi-lock-fill me-1"></i>Locked
                                         </span>
                                     }
                                     else
@@ -109,21 +109,21 @@
                                 <td class="text-end pe-4">
                                     <div class="d-flex justify-content-end align-items-center gap-2">
                                         <a href="/jobs/detail/@job.Id" class="btn btn-sm btn-light border text-secondary rounded-pill px-3">
-                                            <i class="bi bi-eye"></i> Xem
+                                            <i class="bi bi-eye"></i> View
                                         </a>
-                                        <form asp-action="ToggleJobStatus" method="post" class="d-inline" onsubmit="return confirm('Xác nhận thay đổi trạng thái tin tuyển dụng này?')">
+                                        <form asp-action="ToggleJobStatus" method="post" class="d-inline" onsubmit="return confirm('Confirm changing the status of this job posting?')">
                                             <input type="hidden" name="id" value="@job.Id" />
                                             <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
                                             @if (job.Status == JobStatus.DELETED)
                                             {
                                                 <button type="submit" class="btn btn-sm btn-success-subtle text-success border border-success-subtle rounded-pill px-3">
-                                                    <i class="bi bi-unlock"></i> Kích hoạt
+                                                    <i class="bi bi-unlock"></i> Activate
                                                 </button>
                                             }
                                             else
                                             {
                                                 <button type="submit" class="btn btn-sm btn-danger-subtle text-danger border border-danger-subtle rounded-pill px-3">
-                                                    <i class="bi bi-lock"></i> Khóa tin
+                                                    <i class="bi bi-lock"></i> Lock
                                                 </button>
                                             }
                                         </form>
@@ -137,7 +137,7 @@
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-                                Không tìm thấy công việc nào phù hợp.
+                                No matching jobs found.
                             </td>
                         </tr>
                     }

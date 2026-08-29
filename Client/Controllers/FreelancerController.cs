@@ -91,11 +91,11 @@ public class FreelancerController : BaseController
             var success = await PutAsync("api/freelancer/personal-info", updateDto);
             if (success)
             {
-                TempData["Success"] = "Cập nhật thông tin cá nhân thành công!";
+                TempData["Success"] = "Personal information updated successfully!";
                 return RedirectToAction("PersonalInfo");
             }
 
-            TempData["Error"] = "Cập nhật thông tin thất bại!";
+            TempData["Error"] = "Failed to update personal information!";
             return RedirectToAction("PersonalInfo");
         }
         catch (Exception ex)
@@ -125,7 +125,7 @@ public class FreelancerController : BaseController
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Không thể tải hồ sơ năng lực: " + ex.Message;
+            TempData["Error"] = "Cannot load work profile: " + ex.Message;
             return RedirectToAction("Dashboard");
         }
     }
@@ -163,7 +163,7 @@ public class FreelancerController : BaseController
             {
                 if (model.CvFile.Length > 5 * 1024 * 1024)
                 {
-                    TempData["Error"] = "Dung lượng file CV quá lớn (tối đa 5MB)";
+                    TempData["Error"] = "CV file size is too large (maximum 5MB)";
                     return RedirectToAction("WorkProfile");
                 }
 
@@ -171,14 +171,14 @@ public class FreelancerController : BaseController
                 var allowedExtensions = new[] { ".pdf", ".doc", ".docx" };
                 if (!allowedExtensions.Contains(extension))
                 {
-                    TempData["Error"] = "Chỉ hỗ trợ file định dạng PDF, DOC, DOCX";
+                    TempData["Error"] = "Only PDF, DOC, DOCX file formats are supported";
                     return RedirectToAction("WorkProfile");
                 }
 
                 var successUpload = await UploadFileAsync("api/freelancer/cv-portfolio/cv-upload", model.CvFile);
                 if (!successUpload)
                 {
-                    TempData["Error"] = "Tải lên file CV thất bại";
+                    TempData["Error"] = "Failed to upload CV file";
                     return RedirectToAction("WorkProfile");
                 }
             }
@@ -194,11 +194,11 @@ public class FreelancerController : BaseController
             var success = await PutAsync("api/freelancer/cv-portfolio", updateDto);
             if (success)
             {
-                TempData["Success"] = "Cập nhật hồ sơ năng lực thành công!";
+                TempData["Success"] = "Work profile updated successfully!";
                 return RedirectToAction("WorkProfile");
             }
 
-            TempData["Error"] = "Cập nhật hồ sơ thất bại!";
+            TempData["Error"] = "Failed to update work profile!";
             return RedirectToAction("WorkProfile");
         }
         catch (Exception ex)
@@ -230,11 +230,11 @@ public class FreelancerController : BaseController
 
             if (success)
             {
-                TempData["Success"] = "Đổi mật khẩu thành công!";
+                TempData["Success"] = "Password changed successfully!";
                 return RedirectToAction("ChangePassword");
             }
 
-            TempData["Error"] = "Đổi mật khẩu thất bại!";
+            TempData["Error"] = "Failed to change password!";
             return RedirectToAction("ChangePassword");
         }
         catch (Exception e)
@@ -330,7 +330,7 @@ public class FreelancerController : BaseController
             {
                 if (model.CvFile.Length > 5 * 1024 * 1024)
                 {
-                    TempData["Error"] = "Dung lượng file CV quá lớn (tối đa 5MB).";
+                    TempData["Error"] = "CV file size is too large (maximum 5MB).";
                     return RedirectToAction("JobDetail", new { id = model.ApplicationForm.JobId });
                 }
 
@@ -338,7 +338,7 @@ public class FreelancerController : BaseController
                 var allowedExtensions = new[] { ".pdf", ".doc", ".docx" };
                 if (!allowedExtensions.Contains(extension))
                 {
-                    TempData["Error"] = "Chỉ hỗ trợ file định dạng PDF, DOC, DOCX.";
+                    TempData["Error"] = "Only PDF, DOC, DOCX file formats are supported.";
                     return RedirectToAction("JobDetail", new { id = model.ApplicationForm.JobId });
                 }
             }
@@ -357,22 +357,22 @@ public class FreelancerController : BaseController
 
             if (success)
             {
-                TempData["Success"] = "Nộp đơn ứng tuyển thành công!";
+                TempData["Success"] = "Job application submitted successfully!";
             }
             else
             {
-                TempData["Error"] = "Nộp đơn ứng tuyển thất bại.";
+                TempData["Error"] = "Failed to submit job application.";
             }
         }
         catch (Exception ex)
         {
             if (ex.Message.Contains("CoverLetter"))
             {
-                TempData["Error"] = "Thư giới thiệu là bắt buộc và không vượt quá giới hạn.";
+                TempData["Error"] = "Cover letter is required and must not exceed the limit.";
             }
             else
             {
-                TempData["Error"] = "Đã xảy ra lỗi khi ứng tuyển. Vui lòng thử lại sau.";
+                TempData["Error"] = "An error occurred while applying. Please try again later.";
             }
         }
 
@@ -448,11 +448,11 @@ public class FreelancerController : BaseController
         try
         {
             var success = await PostAsync<CreateReviewDto, object>("api/reviews", dto);
-            TempData["Success"] = "Danh gia nha tuyen dung thanh cong!";
+            TempData["Success"] = "Review submitted successfully!";
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Dang danh gia that bai: " + ex.Message;
+            TempData["Error"] = "Failed to submit review: " + ex.Message;
         }
         return RedirectToAction("MyJobs");
     }
@@ -519,16 +519,16 @@ public class FreelancerController : BaseController
             var result = await PostAsync<CreateReportDto, ApiResult<bool>>("api/freelancer/report", dto);
             if (result != null && result.Success)
             {
-                TempData["Success"] = result.Message ?? "Gửi báo cáo vi phạm thành công! Ban quản trị sẽ sớm xem xét.";
+                TempData["Success"] = result.Message ?? "Report submitted successfully! The administration will review it soon.";
             }
             else
             {
-                TempData["Error"] = result?.Message ?? "Gửi báo cáo vi phạm thất bại.";
+                TempData["Error"] = result?.Message ?? "Failed to submit report.";
             }
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Lỗi khi gửi báo cáo: " + ParseErrorMessage(ex.Message);
+            TempData["Error"] = "An error occurred while submitting the report: " + ParseErrorMessage(ex.Message);
         }
 
         var referer = Request.Headers["Referer"].ToString();

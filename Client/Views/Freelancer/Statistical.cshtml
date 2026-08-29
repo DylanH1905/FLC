@@ -2,7 +2,7 @@
 @using BusinessObjects.DTOs
 @model Client.Models.Freelancer.FreelancerDashboardViewModel
 @{
-    ViewBag.Title = "Thống kê & Báo cáo";
+    ViewBag.Title = "Statistics & Income Report";
     Layout = "_Layout";
     var transactions = ViewBag.Transactions as List<TransactionDto> ?? new List<TransactionDto>();
 }
@@ -14,8 +14,8 @@
         <div class="fl-settings-content">
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <div>
-                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Thống kê & Báo cáo thu nhập</h4>
-                    <p class="text-muted mb-0 small">Theo dõi hiệu suất nộp đơn và dòng tiền tích lũy của bạn</p>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Statistics & Income Report</h4>
+                    <p class="text-muted mb-0 small">Track your application performance and accumulated cash flow</p>
                 </div>
             </div>
 
@@ -23,7 +23,7 @@
         <div class="col-6 col-xl-3">
             <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-secondary fw-medium small">Tổng thu nhập thực nhận</span>
+                    <span class="text-secondary fw-medium small">Total Net Income</span>
                     <div class="d-flex align-items-center justify-content-center bg-primary-subtle text-primary rounded-3" style="width: 42px; height: 42px;">
                         <i class="bi bi-wallet2 fs-5"></i>
                     </div>
@@ -34,7 +34,7 @@
         <div class="col-6 col-xl-3">
             <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-secondary fw-medium small">Dự án đã nhận</span>
+                    <span class="text-secondary fw-medium small">Accepted Projects</span>
                     <div class="d-flex align-items-center justify-content-center bg-success-subtle text-success rounded-3" style="width: 42px; height: 42px;">
                         <i class="bi bi-check-circle fs-5"></i>
                     </div>
@@ -45,7 +45,7 @@
         <div class="col-6 col-xl-3">
             <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-secondary fw-medium small">Đang chờ phản hồi</span>
+                    <span class="text-secondary fw-medium small">Pending Responses</span>
                     <div class="d-flex align-items-center justify-content-center bg-warning-subtle text-warning rounded-3" style="width: 42px; height: 42px;">
                         <i class="bi bi-hourglass-split fs-5"></i>
                     </div>
@@ -56,7 +56,7 @@
         <div class="col-6 col-xl-3">
             <div class="bg-white p-4 rounded-4 shadow-sm h-100" style="border: 1px solid #e2e8f0;">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <span class="text-secondary fw-medium small">Tổng đơn đã nộp</span>
+                    <span class="text-secondary fw-medium small">Total Applications Submitted</span>
                     <div class="d-flex align-items-center justify-content-center bg-secondary-subtle text-secondary rounded-3" style="width: 42px; height: 42px;">
                         <i class="bi bi-file-earmark-text fs-5"></i>
                     </div>
@@ -70,8 +70,8 @@
         <div class="col-12">
             <div class="card border-0 shadow-sm rounded-3 p-4">
                 <div class="d-flex justify-content-between align-items-center mb-4">
-                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Các khoản thu nhập gần nhất</h5>
-                    <a href="/freelancer/transactions" class="btn btn-sm btn-outline-primary rounded-pill px-3">Xem tất cả giao dịch</a>
+                    <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Income Transactions</h5>
+                    <a href="/freelancer/transactions" class="btn btn-sm btn-outline-primary rounded-pill px-3">View All Transactions</a>
                 </div>
                 @if (transactions.Any(t => t.TypeName == "JOB_EARNING"))
                 {
@@ -96,7 +96,7 @@
                 {
                     <div class="text-center py-5 text-muted">
                         <i class="bi bi-cash-stack fs-1 d-block mb-2 opacity-50"></i>
-                        <p class="mb-0">Chưa có giao dịch thu nhập nào</p>
+                        <p class="mb-0">No income transactions yet</p>
                     </div>
                 }
             </div>

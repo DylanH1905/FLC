@@ -7,12 +7,12 @@
             <span class="badge bg-primary-subtle text-primary fw-bold px-3 py-2 rounded-3" style="font-size: 0.95rem;">Ngân sách: @Model.Budget.ToString("N0") VNĐ</span>
         </div>
         <div class="text-muted mb-2 small">
-            <strong class="text-dark">Nhà tuyển dụng:</strong> @Model.EmployerName 
-            <a href="javascript:void(0)" class="text-danger ms-2 text-decoration-none" onclick="openReportModal(@Model.EmployerId)" title="Báo cáo nhà tuyển dụng này">
-                <i class="bi bi-flag-fill"></i> Báo cáo
+            <strong class="text-dark">Employer:</strong> @Model.EmployerName 
+            <a href="javascript:void(0)" class="text-danger ms-2 text-decoration-none" onclick="openReportModal(@Model.EmployerId)" title="Report this employer">
+                <i class="bi bi-flag-fill"></i> Report
             </a>
         </div>
-        <div class="text-muted small mb-3"><i class="bi bi-calendar3 me-1"></i>Ngày nộp: @Model.AppliedAt.ToString("dd/MM/yyyy")</div>
+        <div class="text-muted small mb-3"><i class="bi bi-calendar3 me-1"></i>Applied At: @Model.AppliedAt.ToString("dd/MM/yyyy")</div>
         
         @if(Model.ProgressStage > 0)
         {
@@ -23,35 +23,35 @@
                 
                 <div class="position-relative bg-white px-2" style="z-index: 2;">
                     <div class="btn btn-sm rounded-circle @(Model.ProgressStage >= 1 ? "btn-success" : "btn-secondary") px-2 py-1 fw-bold">1</div>
-                    <div class="mt-1"><small class="fw-semibold">Đang thực hiện</small></div>
+                    <div class="mt-1"><small class="fw-semibold">In Progress</small></div>
                 </div>
                 <div class="position-relative bg-white px-2" style="z-index: 2;">
                     <div class="btn btn-sm rounded-circle @(Model.ProgressStage >= 2 ? "btn-success" : "btn-secondary") px-2 py-1 fw-bold">2</div>
-                    <div class="mt-1"><small class="fw-semibold">Chờ thanh toán</small></div>
+                    <div class="mt-1"><small class="fw-semibold">Pending Payment</small></div>
                 </div>
                 <div class="position-relative bg-white px-2" style="z-index: 2;">
                     <div class="btn btn-sm rounded-circle @(Model.ProgressStage >= 3 ? "btn-success" : "btn-secondary") px-2 py-1 fw-bold">3</div>
-                    <div class="mt-1"><small class="fw-semibold">Đánh giá</small></div>
+                    <div class="mt-1"><small class="fw-semibold">Review</small></div>
                 </div>
             </div>
         } 
         else if (Model.ProgressStage == -1)
         {
-            <div class="alert alert-danger rounded-3 mt-3 py-2 small"><i class="bi bi-exclamation-octagon me-1"></i>Dự án này đã đóng hoặc đơn ứng tuyển của bạn đã bị từ chối.</div>
+            <div class="alert alert-danger rounded-3 mt-3 py-2 small"><i class="bi bi-exclamation-octagon me-1"></i>This project has been closed or your application has been rejected.</div>
         }
         
         <div class="mt-4 pt-2 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
                 @if (Model.ProgressStage == 3)
                 {
-                    <span class="text-warning fw-semibold small"><i class="bi bi-hourglass-split me-1"></i>Đang chờ nhà tuyển dụng thanh toán...</span>
+                    <span class="text-warning fw-semibold small"><i class="bi bi-hourglass-split me-1"></i>Waiting for employer payment...</span>
                 }
             </div>
             <div class="d-flex gap-2">
-                <a href="/freelancer/jobs/@Model.JobId" class="btn btn-outline-primary btn-sm rounded-pill px-3">Xem chi tiết</a>
+                <a href="/freelancer/jobs/@Model.JobId" class="btn btn-outline-primary btn-sm rounded-pill px-3">View Details</a>
                 @if (Model.ProgressStage == 4 && !Model.IsReviewed)
                 {
-                    <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="openReviewModal(@Model.EmployerId, '@Model.EmployerName')">Đánh giá nhà tuyển dụng</button>
+                    <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="openReviewModal(@Model.EmployerId, '@Model.EmployerName')">Review Employer</button>
                 }
             </div>
         </div>

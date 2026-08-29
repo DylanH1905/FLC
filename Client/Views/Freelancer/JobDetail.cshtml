@@ -8,7 +8,7 @@
     <!-- Back Link -->
     <div class="mb-4">
         <a href="@Url.Action("JobList", "Freelancer")" class="text-decoration-none text-secondary small d-inline-flex align-items-center gap-1 fw-semibold">
-            <i class="bi bi-arrow-left"></i> Trở lại danh sách công việc
+            <i class="bi bi-arrow-left"></i> Back to Job List
         </a>
     </div>
 
@@ -26,20 +26,20 @@
                         <span class="text-muted">•</span>
                     }
                     <span class="d-inline-flex align-items-center gap-1 text-danger fw-semibold">
-                        <i class="bi bi-hourglass-split me-1"></i> Hạn chót: @(Model.Job.Deadline.HasValue ? Model.Job.Deadline.Value.ToString("dd/MM/yyyy") : "Không thời hạn")
+                        <i class="bi bi-hourglass-split me-1"></i> Deadline: @(Model.Job.Deadline.HasValue ? Model.Job.Deadline.Value.ToString("dd/MM/yyyy") : "No deadline")
                     </span>
                 </div>
 
                 <div class="mb-4">
                     <div class="d-inline-flex align-items-center gap-2 px-3.5 py-2.5 rounded-3 bg-success-subtle text-success fw-bold" style="font-size: 1.1rem;">
                         <i class="bi bi-wallet2 fs-5"></i>
-                        <span>Ngân sách: @Model.Job.Budget.ToString("N0") VNĐ</span>
+                        <span>Budget: @Model.Job.Budget.ToString("N0") VNĐ</span>
                     </div>
                 </div>
 
                 <div class="mb-4">
                     <h5 class="fw-bold text-dark mb-3 pb-2 border-bottom" style="font-size: 1.15rem;">
-                        <i class="bi bi-file-text text-primary me-2"></i>Mô tả công việc
+                        <i class="bi bi-file-text text-primary me-2"></i>Job Description
                     </h5>
                     <div class="job-desc-content">
                         @Html.Raw(Model.Job.Description)
@@ -48,7 +48,7 @@
 
                 <div class="pt-3 border-top">
                     <h5 class="fw-bold text-dark mb-3" style="font-size: 1.15rem;">
-                        <i class="bi bi-tools text-primary me-2"></i>Yêu cầu kỹ năng
+                        <i class="bi bi-tools text-primary me-2"></i>Required Skills
                     </h5>
                     <div class="d-flex flex-wrap gap-2">
                         @if (Model.Job.Skills != null && Model.Job.Skills.Any())
@@ -62,7 +62,7 @@
                         }
                         else
                         {
-                            <span class="text-muted small italic">Không yêu cầu kỹ năng cụ thể</span>
+                            <span class="text-muted small italic">No specific skills required</span>
                         }
                     </div>
                 </div>
@@ -73,7 +73,7 @@
             <div class="bg-white p-4 rounded-4 shadow-sm border-0 sticky-top" style="top: 80px; z-index: 10;">
                 
                 <h5 class="fw-bold text-dark mb-4 pb-2 border-bottom d-flex align-items-center" style="font-size: 1.25rem;">
-                    <i class="bi bi-building text-primary me-2"></i>Thông tin nhà tuyển dụng
+                    <i class="bi bi-building text-primary me-2"></i>Employer Information    
                 </h5>
                 
                 <div class="text-center mb-4">
@@ -103,17 +103,17 @@
                     <div class="d-flex flex-column gap-2.5 text-secondary" style="font-size: 0.98rem;">
                         <div class="d-flex align-items-center gap-2">
                             <i class="bi bi-person text-muted fs-6"></i>
-                            <span>Người đăng: <strong>@Model.Job.EmployerName</strong></span>
+                            <span>Posted by: <strong>@Model.Job.EmployerName</strong></span>
                         </div>
 
                         <div class="d-flex align-items-center gap-2">
                             <i class="bi bi-briefcase text-muted fs-6"></i>
-                            <span>Dự án đã đăng: <strong>@Model.Job.PostedJobCount</strong></span>
+                            <span>Projects Posted: <strong>@Model.Job.PostedJobCount</strong></span>
                         </div>
 
                         <div class="text-center mt-3 pt-2 border-top">
                             <a href="javascript:void(0)" class="text-danger opacity-75 hover-opacity-100 small text-decoration-none" onclick="openReportEmployerModal(@Model.Job.EmployerProfileId)">
-                                <i class="bi bi-flag me-1"></i>Báo cáo nhà tuyển dụng này
+                                <i class="bi bi-flag me-1"></i>Report this employer
                             </a>
                         </div>
                     </div>
@@ -124,15 +124,15 @@
                     {
                         <div class="p-3.5 bg-info-subtle text-info-emphasis rounded-4 text-center border-0 mb-0 shadow-none">
                             <i class="bi bi-check-circle-fill me-1 fs-3 d-block mb-1 text-info"></i>
-                            <div class="fw-bold mb-1" style="font-size: 1rem;">Bạn đã ứng tuyển công việc này</div>
-                            <div class="small text-secondary">Trạng thái: <strong>@Model.Job.ApplyStatus.ToString()</strong></div>
+                            <div class="fw-bold mb-1" style="font-size: 1rem;">You have applied for this job</div>
+                            <div class="small text-secondary">Status: <strong>@Model.Job.ApplyStatus.ToString()</strong></div>
                         </div>
                     }
                     else if (Model.Job.JobStatus == JobStatus.CLOSED || Model.Job.JobStatus == JobStatus.DELETED)
                     {
                         <div class="p-3.5 bg-light text-muted rounded-4 text-center border-0 mb-0 shadow-none">
                             <i class="bi bi-lock-fill me-1 fs-3 d-block mb-1"></i>
-                            <div class="fw-bold" style="font-size: 0.95rem;">Dự án này đã đóng hoặc bị xóa</div>
+                            <div class="fw-bold" style="font-size: 0.95rem;">This project has been closed or deleted</div>
                         </div>
                     }
                     else
@@ -142,20 +142,20 @@
                             
                             <div class="mb-3">
                                 <label class="form-label fw-bold text-dark small mb-1">
-                                    <i class="bi bi-file-earmark-arrow-up text-primary me-1"></i> Tải lên CV <span class="text-muted fw-normal">(Tùy chọn)</span>
+                                    <i class="bi bi-file-earmark-arrow-up text-primary me-1"></i> Upload CV <span class="text-muted fw-normal">(Optional)</span>
                                 </label>
                                 <input type="file" name="CvFile" class="form-control form-control-sm rounded-3" accept=".pdf,.doc,.docx" />
-                                <div class="form-text" style="font-size: 0.78rem;">Định dạng PDF, DOC, DOCX — Tối đa 5MB</div>
+                                <div class="form-text" style="font-size: 0.78rem;">PDF, DOC, DOCX formats — Maximum 5MB</div>
                             </div>
 
                             <div class="mb-4">
-                                <label asp-for="ApplicationForm.CoverLetter" class="form-label fw-bold text-dark small mb-1">Thư giới thiệu / Đề xuất</label>
-                                <textarea asp-for="ApplicationForm.CoverLetter" class="form-control rounded-3" rows="5" placeholder="Viết ngắn gọn kinh nghiệm & lý do bạn phù hợp với dự án này..." required style="font-size: 0.95rem; line-height: 1.6;"></textarea>
+                                <label asp-for="ApplicationForm.CoverLetter" class="form-label fw-bold text-dark small mb-1">Cover Letter / Proposal</label>
+                                <textarea asp-for="ApplicationForm.CoverLetter" class="form-control rounded-3" rows="5" placeholder="Briefly describe your experience & why you are suitable for this project..." required style="font-size: 0.95rem; line-height: 1.6;"></textarea>
                                 <span asp-validation-for="ApplicationForm.CoverLetter" class="text-danger small"></span>
                             </div>
 
                             <button type="submit" class="btn btn-primary w-100 py-2.5 fw-bold rounded-pill shadow-none">
-                                <i class="bi bi-send-fill me-1"></i> Nộp hồ sơ ứng tuyển
+                                <i class="bi bi-send-fill me-1"></i> Submit Application
                             </button>
                         </form>
                     }

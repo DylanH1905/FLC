@@ -166,16 +166,16 @@ namespace Client.Controllers
                 var result = await PutAsync<AdminUpdateUserDto, ApiResult<bool>>($"api/users/{dto.Id}", dto);
                 if (result != null && result.Success)
                 {
-                    TempData["Success"] = result.Message ?? "Cập nhật thông tin người dùng thành công!";
+                    TempData["Success"] = result.Message ?? "User information updated successfully!";
                 }
                 else
                 {
-                    TempData["Error"] = result?.Message ?? "Cập nhật thông tin thất bại!";
+                    TempData["Error"] = result?.Message ?? "Failed to update user information!";
                 }
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "Lỗi cập nhật người dùng: " + ParseErrorMessage(ex.Message);
+                TempData["Error"] = "An error occurred while updating the user: " + ParseErrorMessage(ex.Message);
             }
 
             return RedirectToAction("Detail", new { id = dto.Id });

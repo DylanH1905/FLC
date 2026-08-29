@@ -3,7 +3,7 @@
 @model PaginateResult<AdminPaymentDto>
 
 @{
-    ViewBag.Title = "Lịch sử thanh toán hệ thống";
+    ViewBag.Title = "System Payment History";
     Layout = "_Layout";
     var keyword = ViewData["Keyword"] as string;
     
@@ -16,29 +16,29 @@
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
         <div>
             <h4 class="fw-bold text-dark mb-1">
-                <i class="bi bi-credit-card-2-front text-primary me-2"></i>Lịch sử thanh toán hệ thống
+                <i class="bi bi-credit-card-2-front text-primary me-2"></i>System Payment History
             </h4>
-            <p class="text-muted small mb-0">Theo dõi tất cả các giao dịch thanh toán dự án và doanh thu phí hoa hồng trung gian (10%) giữa Employer và Freelancer</p>
+            <p class="text-muted small mb-0">Track all project payment transactions and the system's intermediary commission revenue (10%) between Employers and Freelancers</p>
         </div>
     </div>
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">
             <div class="bg-white rounded-4 p-3 border shadow-2xs">
-                <small class="text-muted d-block mb-1">Tổng giá trị giao dịch</small>
+                <small class="text-muted d-block mb-1">Total Transaction Value</small>
                 <h4 class="fw-bold text-dark mb-0">@totalVolume.ToString("N0") <span class="fs-6 text-muted font-monospace">VNĐ</span></h4>
             </div>
         </div>
         <div class="col-md-4">
             <div class="bg-white rounded-4 p-3 border shadow-2xs">
-                <small class="text-muted d-block mb-1">Tổng số giao dịch</small>
+                <small class="text-muted d-block mb-1">Total Number of Transactions</small>
                 <h4 class="fw-bold text-dark mb-0">@(Model?.TotalItems ?? 0) <span class="fs-6 text-muted font-monospace">lượt</span></h4>
             </div>
         </div>
         <div class="col-md-4">
             <div class="bg-white rounded-4 p-3 border shadow-2xs">
                 <div class="d-flex justify-content-between align-items-center mb-1">
-                    <small class="text-muted">Doanh thu hệ thống nhận được</small>
+                    <small class="text-muted">System Commission Revenue</small>
                     <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small fw-normal" style="font-size: 0.75rem;">Phí 10%</span>
                 </div>
                 <h4 class="fw-bold text-success mb-0">@systemCommissionRevenue.ToString("N0") <span class="fs-6 text-muted font-monospace">VNĐ</span></h4>
@@ -56,7 +56,7 @@
             </div>
             <div class="col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-primary rounded-pill w-100 fw-medium shadow-sm">
-                    Lọc dữ liệu
+                    Filter Data
                 </button>
                 @if (!string.IsNullOrWhiteSpace(keyword))
                 {
@@ -73,15 +73,15 @@
             <table class="table table-hover align-middle mb-0" style="font-size: 0.93rem;">
                 <thead class="table-light border-bottom">
                     <tr class="text-secondary small fw-bold">
-                        <th class="ps-4 py-3">Mã giao dịch</th>
-                        @* <th class="py-3">Công việc</th>
-                        <th class="py-3">Nhà tuyển dụng</th>
+                        <th class="ps-4 py-3">Transaction Code</th>
+                        @* <th class="py-3">Job</th>
+                        <th class="py-3">Employer</th>
                         <th class="py-3">Freelancer</th> *@
-                        <th class="py-3">Số tiền dự án</th>
-                        <th class="py-3">Phí hoa hồng (10%)</th>
-                        <th class="py-3 text-center">Phương thức</th>
-                        <th class="py-3">Thời gian</th>
-                        <th class="text-end pe-4 py-3">Trạng thái</th>
+                        <th class="py-3">Project Amount</th>
+                        <th class="py-3">Commission Fee (10%)</th>
+                        <th class="py-3 text-center">Payment Method</th>
+                        <th class="py-3">Time</th>
+                        <th class="text-end pe-4 py-3">Status</th>
                     </tr>
                 </thead>
                 <tbody class="border-top-0">
@@ -127,19 +127,19 @@
                                     @if (payment.Status.Equals("PAID", StringComparison.OrdinalIgnoreCase) || payment.Status.Equals("SUCCESS", StringComparison.OrdinalIgnoreCase))
                                     {
                                         <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
-                                            <i class="bi bi-check-circle-fill me-1"></i>Đã thanh toán
+                                            <i class="bi bi-check-circle-fill me-1"></i>Paid
                                         </span>
                                     }
                                     else if (payment.Status.Equals("FAILED", StringComparison.OrdinalIgnoreCase))
                                     {
                                         <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
-                                            <i class="bi bi-x-circle-fill me-1"></i>Thất bại
+                                            <i class="bi bi-x-circle-fill me-1"></i>Failed
                                         </span>
                                     }
                                     else
                                     {
                                         <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-3 py-1.5 rounded-pill fw-semibold" style="font-size: 0.8rem;">
-                                            <i class="bi bi-clock-history me-1"></i>Chờ thanh toán
+                                            <i class="bi bi-clock-history me-1"></i>Pending Payment
                                         </span>
                                     }
                                 </td>
@@ -151,7 +151,7 @@
                         <tr>
                             <td colspan="9" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-                                Không tìm thấy lịch sử thanh toán nào phù hợp.
+                                No matching payment history found.
                             </td>
                         </tr>
                     }

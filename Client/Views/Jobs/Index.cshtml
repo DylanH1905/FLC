@@ -3,7 +3,7 @@
 @model Client.Models.Jobs.ListJobsViewModel
 
 @{
-    ViewData["Title"] = "Công việc Freelance";
+    ViewData["Title"] = "Freelance Jobs";
     Layout = "_Layout";
     
     var category = ViewBag.Category as List<CategoryDto>;
@@ -183,14 +183,14 @@
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 my-4">
     <div class="jobs-hero text-center">
-        <h2 class="fw-bold mb-3" style="color: #ffffff">Khám phá công việc tốt nhất dành cho bạn</h2>
-        <p class="opacity-75 mb-4 text-white">Tìm kiếm việc làm freelancer tự do nhanh chóng và chất lượng nhất</p>
+        <h2 class="fw-bold mb-3" style="color: #ffffff">Discover the Best Freelance Jobs for You</h2>
+        <p class="opacity-75 mb-4 text-white">Find freelance jobs quickly and with the highest quality</p>
         
         <form method="get" asp-action="Index" asp-controller="Jobs">
             <div class="search-bar-wrap">
                 <input type="text" asp-for="Filter.Keyword" class="search-bar-input" placeholder="Tìm kiếm công việc, kỹ năng..." />
                 <button type="submit" class="search-bar-btn">
-                    <i class="bi bi-search"></i> Tìm kiếm
+                    <i class="bi bi-search"></i> Search
                 </button>
             </div>
         </form>
@@ -202,9 +202,9 @@
         <div class="jobs-container">
             <aside class="filter-sidebar">
                 <div class="filter-section">
-                    <h4 class="filter-section-title">Danh mục</h4>
+                    <h4 class="filter-section-title">Category</h4>
                     <select asp-for="Filter.CategoryId" class="form-select" onchange="document.getElementById('filterForm').submit()">
-                        <option value="">Tất cả danh mục</option>
+                        <option value="">All Categories</option>
                         @if (category != null)
                         {
                             foreach (var cat in category)
@@ -216,7 +216,7 @@
                 </div>
 
                 <div class="filter-section">
-                    <h4 class="filter-section-title">Ngân sách (VND)</h4>
+                    <h4 class="filter-section-title">Budget (VND)</h4>
                     <div class="d-flex gap-2 align-items-center">
                         <input type="number" asp-for="Filter.MinBudget" class="form-control form-control-sm" placeholder="Từ..." min="0" />
                         <span class="text-muted">-</span>
@@ -225,7 +225,7 @@
                 </div>
 
                 <div class="filter-section">
-                    <h4 class="filter-section-title">Kỹ năng</h4>
+                    <h4 class="filter-section-title">Skills</h4>
                     <div class="filter-checkbox-list">
                         @if (skill != null)
                         {
@@ -241,14 +241,14 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-sm w-100 mb-2" style="background-color: #f05a1a; border-color: #f05a1a;">Lọc kết quả</button>
-                <a href="/jobs" class="btn btn-outline-secondary btn-sm w-100 text-center">Xóa lọc</a>
+                <button type="submit" class="btn btn-primary btn-sm w-100 mb-2" style="background-color: #f05a1a; border-color: #f05a1a;">Filter Results</button>
+                <a href="/jobs" class="btn btn-outline-secondary btn-sm w-100 text-center">Clear Filters</a>
             </aside>
 
             <main>
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h4 class="fw-bold text-dark mb-0">Công việc đang tuyển dụng</h4>
-                    <span class="text-muted small">Tổng số: @Model.Jobs.TotalItems</span>
+                    <h4 class="fw-bold text-dark mb-0">Available Jobs</h4>
+                    <span class="text-muted small">Total: @Model.Jobs.TotalItems</span>
                 </div>
 
                 @if (Model.Jobs.Items != null && Model.Jobs.Items.Any())
@@ -265,13 +265,13 @@
                                     </p>
 
                                     <div class="d-flex gap-2 flex-wrap align-items-center mb-3">
-                                        <span class="tag-badge">Danh mục: @job.CategoryName</span>
+                                        <span class="tag-badge">Category: @job.CategoryName</span>
                                     </div>
 
                                     @if (job.Skills != null && job.Skills.Any())
                                     {
                                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                                            <span class="text-muted small fw-bold">Yêu cầu:</span>
+                                            <span class="text-muted small fw-bold">Required:</span>
                                             @foreach (var s in job.Skills)
                                             {
                                                 <span class="skill-badge">@s</span>
@@ -284,7 +284,7 @@
                                     <span class="budget-badge d-inline-block mb-2">@job.Budget.ToString("N0") VND</span>
                                     @if (job.Deadline.HasValue)
                                     {
-                                        <div class="text-muted small">Hạn nộp: @job.Deadline.Value.ToString("dd/MM/yyyy")</div>
+                                        <div class="text-muted small">Deadline: @job.Deadline.Value.ToString("dd/MM/yyyy")</div>
                                     }
                                 </div>
                             </div>
@@ -296,10 +296,10 @@
                                     <img src="@(string.IsNullOrEmpty(job.EmployerLogo) ? "/image/user.png" : job.EmployerLogo)" alt="Employer Logo" class="employer-logo" />
                                     <div>
                                         <div class="fw-bold text-dark" style="font-size: 0.88rem;">@job.CompanyName</div>
-                                        <div class="text-muted small">Đăng bởi: @job.EmployerName</div>
+                                        <div class="text-muted small">Posted by: @job.EmployerName</div>
                                     </div>
                                 </div>
-                                <a href="/jobs/detail/@job.Id" class="btn btn-outline-primary btn-sm rounded-pill px-4">Xem chi tiết</a>
+                                <a href="/jobs/detail/@job.Id" class="btn btn-outline-primary btn-sm rounded-pill px-4">View Details</a>
                             </div>
                         </div>
                     }
@@ -310,7 +310,7 @@
                 {
                     <div class="alert alert-info py-4 text-center rounded-3">
                         <i class="bi bi-info-circle fs-3 d-block mb-2"></i>
-                        Không tìm thấy công việc nào phù hợp với bộ lọc của bạn.
+                        No jobs found matching your filters.
                     </div>
                 }
             </main>

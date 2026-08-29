@@ -1,4 +1,5 @@
 using API.Configurations;
+using API.Hubs;
 using API.Queues;
 using API.Services;
 using API.Services.Auth;
@@ -24,16 +25,26 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 
 builder.Services.AddControllers();
+builder.Services.AddSignalR();
+builder.Services.AddScoped<NotificationSaveChangesInterceptor>();
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("Client", policy => policy
+        .WithOrigins("http://localhost:5252", "https://localhost:7270")
+        .AllowAnyHeader()
+        .AllowAnyMethod()
+        .AllowCredentials());
+});
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IEmailService, EmailService>();
-builder.Services.AddDbContext<AppDbContext>(options =>
+builder.Services.AddDbContext<AppDbContext>((sp, options) =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultFrelancer"),
         b => {
             b.MigrationsAssembly("BusinessObjects");
             b.UseCompatibilityLevel(120); // For MSSQL 2014 :(
         }
-    ));
+    ).AddInterceptors(sp.GetRequiredService<NotificationSaveChangesInterceptor>()));
 
 builder.Services.AddAutoMapper(typeof(MappingProfile));
 
@@ -60,6 +71,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
     options.Events = new JwtBearerEvents
     {
+        OnMessageReceived = context =>
+        {
+            if (context.HttpContext.Request.Path.StartsWithSegments("/notificationHub"))
+            {
+                context.Token = context.Request.Cookies["Auth.JWT"];
+            }
+
+            return Task.CompletedTask;
+        },
         OnTokenValidated = async context =>
         {
             var userId = context.Principal?
@@ -196,13 +216,17 @@ var app = builder.Build();
 app.UseSwagger();
 app.UseSwaggerUI();
 
-app.UseHttpsRedirection();
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/api/payos/webhook"),
+    branch => branch.UseHttpsRedirection());
 
+app.UseCors("Client");
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseStaticFiles();
 app.MapControllers();
+app.MapHub<NotificationHub>("/notificationHub");
 
 // Run Seeder
 using (var scope = app.Services.CreateScope())

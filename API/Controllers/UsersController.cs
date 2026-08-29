@@ -166,13 +166,13 @@ namespace API.Controllers
         {
             if (id != dto.Id)
             {
-                return Ok(ApiResult<bool>.Fail("ID người dùng không hợp lệ"));
+                return Ok(ApiResult<bool>.Fail("Invalid user ID"));
             }
 
             var user = await _context.Users.FirstOrDefaultAsync(x => x.Id == id);
             if (user == null)
             {
-                return Ok(ApiResult<bool>.Fail("Không tìm thấy người dùng"));
+                return Ok(ApiResult<bool>.Fail("User not found"));
             }
 
             if (!string.Equals(user.Email, dto.Email, StringComparison.OrdinalIgnoreCase))
@@ -180,7 +180,7 @@ namespace API.Controllers
                 var emailExists = await _context.Users.AnyAsync(x => x.Email.ToLower() == dto.Email.ToLower() && x.Id != id);
                 if (emailExists)
                 {
-                    return Ok(ApiResult<bool>.Fail("Địa chỉ Email này đã tồn tại trong hệ thống. Vui lòng chọn Email khác!"));
+                    return Ok(ApiResult<bool>.Fail("This email address already exists in the system. Please choose a different email!"));
                 }
             }
 
@@ -197,14 +197,14 @@ namespace API.Controllers
             {
                 if (dto.NewPassword.Length < 6)
                 {
-                    return Ok(ApiResult<bool>.Fail("Mật khẩu mới phải từ 6 ký tự trở lên."));
+                    return Ok(ApiResult<bool>.Fail("The new password must be at least 6 characters long."));
                 }
                 user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.NewPassword);
             }
 
             await _context.SaveChangesAsync();
 
-            return Ok(ApiResult<bool>.Ok(true, "Cập nhật thông tin người dùng thành công!"));
+            return Ok(ApiResult<bool>.Ok(true, "User information updated successfully!"));
         }
     }
 }

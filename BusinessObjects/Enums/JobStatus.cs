@@ -8,6 +8,7 @@ namespace BusinessObjects.Enums
 {
     public enum JobStatus
     {
+        DRAFT = 0,
         ACTIVE = 1,
         CLOSED = 2,
         DELETED = 3,

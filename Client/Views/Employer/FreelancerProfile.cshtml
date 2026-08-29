@@ -1,19 +1,19 @@
 @model BusinessObjects.DTOs.FreelancerCvDto
 
 @{
-    ViewBag.Title = "Hồ sơ năng lực Freelancer";
+    ViewBag.Title = "Freelancer Profile";
     Layout = "_Layout";
-    var displayName = !string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName : (!string.IsNullOrWhiteSpace(Model.Title) ? Model.Title : "Ứng viên Freelancer");
-    var jobTitle = !string.IsNullOrWhiteSpace(Model.Title) ? Model.Title : "Freelancer Hồ sơ năng lực";
+    var displayName = !string.IsNullOrWhiteSpace(Model.FullName) ? Model.FullName : (!string.IsNullOrWhiteSpace(Model.Title) ? Model.Title : "Freelancer");
+    var jobTitle = !string.IsNullOrWhiteSpace(Model.Title) ? Model.Title : "Freelancer Profile";
 }
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <a href="/employer/applications" class="btn btn-sm btn-light border rounded-pill px-3 text-secondary shadow-none">
-            <i class="bi bi-arrow-left me-1"></i> Trở lại đơn ứng tuyển
+            <i class="bi bi-arrow-left me-1"></i> Back to Applications
         </a>
         <a href="javascript:void(0)" onclick="openReportFreelancerModal(@Model.AccountId)" class="text-danger opacity-75 hover-opacity-100 small text-decoration-none fw-medium">
-            <i class="bi bi-flag me-1"></i>Báo cáo vi phạm ứng viên
+            <i class="bi bi-flag me-1"></i>Report Freelancer Violation
         </a>
     </div>
 
@@ -38,7 +38,7 @@
                         <i class="bi bi-briefcase me-1"></i>@jobTitle
                     </span>
                     <span class="badge bg-light text-secondary border px-2.5 py-1 rounded-pill small font-monospace">
-                        <i class="bi bi-check-circle-fill text-success me-1"></i>Freelancer Đã xác minh
+                        <i class="bi bi-check-circle-fill text-success me-1"></i>Verified Freelancer
                     </span>
                 </div>
             </div>
@@ -50,26 +50,26 @@
         <div class="col-lg-8">
             <div class="bg-white border rounded-4 p-4 shadow-2xs mb-4">
                 <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
-                    <i class="bi bi-person-text text-primary me-2"></i>Giới thiệu bản thân
+                    <i class="bi bi-person-text text-primary me-2"></i>About Me
                 </h6>
                 <p class="text-secondary mb-0" style="white-space: pre-line; line-height: 1.7; font-size: 0.93rem;">
-                    @(!string.IsNullOrEmpty(Model.Bio) ? Model.Bio : "Freelancer chưa cập nhật phần giới thiệu.")
+                    @(!string.IsNullOrEmpty(Model.Bio) ? Model.Bio : "Freelancer has not updated the About Me section.")
                 </p>
             </div>
 
             <div class="bg-white border rounded-4 p-4 shadow-2xs mb-4">
                 <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
-                    <i class="bi bi-journal-text text-primary me-2"></i>Mô tả Portfolio & Kinh nghiệm
+                    <i class="bi bi-journal-text text-primary me-2"></i>Portfolio & Experience Description
                 </h6>
                 <p class="text-secondary mb-0" style="white-space: pre-line; line-height: 1.7; font-size: 0.93rem;">
-                    @(!string.IsNullOrEmpty(Model.PortfolioDescription) ? Model.PortfolioDescription : "Không có mô tả chi tiết dự án.")
+                    @(!string.IsNullOrEmpty(Model.PortfolioDescription) ? Model.PortfolioDescription : "No detailed project description available.")
                 </p>
 
                 @if (!string.IsNullOrEmpty(Model.PortfolioUrl))
                 {
                     <div class="mt-3 pt-3 border-top">
                         <a href="@Model.PortfolioUrl" target="_blank" class="btn btn-sm btn-light border rounded-pill px-3 text-primary">
-                            <i class="bi bi-box-arrow-up-right me-1"></i> Xem Portfolio cá nhân
+                            <i class="bi bi-box-arrow-up-right me-1"></i> View Personal Portfolio
                         </a>
                     </div>
                 }
@@ -82,12 +82,12 @@
             <div class="bg-white border rounded-4 p-4 shadow-2xs">
                 <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom">
                     <h6 class="fw-bold text-dark mb-0">
-                        <i class="bi bi-star-fill text-warning me-2"></i>Đánh giá từ Nhà tuyển dụng
+                        <i class="bi bi-star-fill text-warning me-2"></i>Reviews from Employers
                     </h6>
                     @if (reviews.Any())
                     {
                         <span class="badge bg-warning text-dark px-2.5 py-1 rounded-pill small fw-bold">
-                            ⭐ @avgRating / 5.0 (@reviews.Count đánh giá)
+                            ⭐ @avgRating / 5.0 (@reviews.Count reviews)
                         </span>
                     }
                 </div>
@@ -115,7 +115,7 @@
                 }
                 else
                 {
-                    <p class="text-muted small mb-0">Ứng viên chưa có đánh giá nào từ các dự án trước.</p>
+                    <p class="text-muted small mb-0">The freelancer has not received any reviews from previous projects.</p>
                 }
             </div>
         </div>
@@ -124,7 +124,7 @@
             <!-- Skills Section -->
             <div class="bg-white border rounded-4 p-4 shadow-2xs mb-4">
                 <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
-                    <i class="bi bi-tags text-primary me-2"></i>Kỹ năng chuyên môn
+                    <i class="bi bi-tags text-primary me-2"></i>Professional Skills
                 </h6>
                 @if (Model.Skills != null && Model.Skills.Any())
                 {
@@ -139,25 +139,25 @@
                 }
                 else
                 {
-                    <span class="text-muted small">Chưa cập nhật kỹ năng.</span>
+                    <span class="text-muted small">Skills not updated yet.</span>
                 }
             </div>
 
             <div class="bg-white border rounded-4 p-4 shadow-2xs text-center">
                 <h6 class="fw-bold text-dark mb-3 pb-2 border-bottom">
-                    <i class="bi bi-file-pdf text-danger me-2"></i>Sơ yếu lý lịch (CV)
+                    <i class="bi bi-file-pdf text-danger me-2"></i>Curriculum Vitae (CV)
                 </h6>
                 @if (!string.IsNullOrEmpty(Model.CVUrl))
                 {
-                    <p class="text-secondary small mb-3">File CV của ứng viên đã sẵn sàng.</p>
+                    <p class="text-secondary small mb-3">The freelancer's CV file is ready.</p>
                     <a href="@Model.CVUrl" target="_blank" class="btn btn-outline-primary w-100 rounded-pill py-2 fw-medium shadow-none">
-                        <i class="bi bi-download me-1"></i> Tải xuống file CV
+                        <i class="bi bi-download me-1"></i> Download CV file
                     </a>
                 }
                 else
                 {
                     <div class="text-muted small py-2">
-                        <i class="bi bi-info-circle me-1"></i> Ứng viên chưa tải lên file CV.
+                        <i class="bi bi-info-circle me-1"></i> The freelancer has not uploaded a CV file.
                     </div>
                 }
             </div>

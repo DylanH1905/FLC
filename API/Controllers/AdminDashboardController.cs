@@ -137,7 +137,6 @@ namespace API.Controllers
         {
             var fromDate = GetFromDate(range);
 
-            // System revenue from transactions between employer and freelancer is COMMISSION_FEE (stored as negative amounts, so negate them)
             var totalRevenue = await _context.Transactions
                 .Where(t => t.Type == TransactionType.COMMISSION_FEE)
                 .SumAsync(t => -t.Amount);

@@ -3,7 +3,7 @@
 @model ListJobsViewModel
 
 @{
-    ViewBag.Title = "Dự án của tôi";
+    ViewBag.Title = "My Projects";
     Layout = "_Layout";
 }
 
@@ -15,8 +15,8 @@
         <div class="fl-settings-content">
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <div>
-                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase me-2 text-primary"></i>Dự án của tôi</h4>
-                    <p class="text-muted mb-0 small">Quản lý và theo dõi các dự án bạn đã đăng tuyển</p>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase me-2 text-primary"></i>My Projects</h4>
+                    <p class="text-muted mb-0 small">Manage and track the projects you have posted</p>
                 </div>
                 <a asp-action="CreateJob" class="btn btn-primary rounded-pill px-3 shadow-none">
                     <i class="bi bi-plus-lg me-1"></i>Đăng việc mới
@@ -72,10 +72,10 @@
             {
                 <div class="text-center py-5 text-muted bg-white rounded-4 border-0 shadow-sm">
                     <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-                    <h5 class="fw-bold mb-1">Không tìm thấy dự án nào</h5>
-                    <p class="small text-muted mb-3">Bắt đầu bằng cách đăng tuyển dự án đầu tiên của bạn.</p>
+                    <h5 class="fw-bold mb-1">No projects found</h5>
+                    <p class="small text-muted mb-3">Start by posting your first project.</p>
                     <a asp-action="CreateJob" class="btn btn-primary btn-sm rounded-pill px-4">
-                        <i class="bi bi-plus-lg me-1"></i>Đăng việc mới
+                        <i class="bi bi-plus-lg me-1"></i>Post New Job
                     </a>
                 </div>
             }
@@ -86,13 +86,13 @@
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light text-muted small">
                                 <tr>
-                                    <th class="ps-4">Tiêu đề</th>
-                                    <th>Ngành nghề</th>
-                                    <th>Ngân sách (VNĐ)</th>
-                                    <th>Đơn ứng tuyển</th>
-                                    <th>Hạn nộp</th>
-                                    <th>Trạng thái</th>
-                                    <th class="pe-4 text-end" width="120">Thao tác</th>
+                                    <th class="ps-4">Title</th>
+                                    <th>Category</th>
+                                    <th>Budget (VNĐ)</th>
+                                    <th>Applications</th>
+                                    <th>Deadline</th>
+                                    <th>Status</th>
+                                    <th class="pe-4 text-end" width="120">Actions</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -116,16 +116,16 @@
                                             </span>
                                         </td>
                                         <td class="small text-muted">
-                                            @(job.Deadline?.ToString("dd/MM/yyyy") ?? "Không hạn")
+                                            @(job.Deadline?.ToString("dd/MM/yyyy") ?? "No deadline")
                                         </td>
                                         <td>
                                             @if (job.Status == JobStatus.ACTIVE)
                                             {
-                                                <span class="badge bg-success-subtle text-success fw-bold px-2 py-1">Hoạt động</span>
+                                                <span class="badge bg-success-subtle text-success fw-bold px-2 py-1">Active</span>
                                             }
                                             else
                                             {
-                                                <span class="badge bg-secondary-subtle text-secondary px-2 py-1">@job.Status</span>
+                                                <span class="badge bg-secondary-subtle text-secondary px-2 py-1">Closed</span>
                                             }
                                         </td>
                                         <td class="pe-4 text-end">
@@ -133,25 +133,25 @@
                                                 var is_open = job.Status == JobStatus.ACTIVE;
                                                 var actions = new List<ActionItemViewModel> {
                                                     new() {
-                                                        Title = "Xem chi tiết",
+                                                        Title = "View Details",
                                                         Icon = "bi-eye",
                                                         Url = Url.Action("JobDetails", new { id = job.Id })
                                                     },
                                                     new() {
-                                                        Title = "Chỉnh sửa",
+                                                        Title = "Edit",
                                                         Icon = "bi-pencil",
                                                         Url = Url.Action("EditJob", new { id = job.Id })
                                                     },
                                                     new() {
-                                                        Title = is_open ? "Đóng dự án" : "Mở dự án",
+                                                        Title = is_open ? "Close Project" : "Open Project",
                                                         Icon = is_open ? "bi-lock" : "bi-unlock",
                                                         AjaxUrl = Url.Action(is_open ? "CloseJob" : "OpenJob", "Jobs", new { id = job.Id }),
-                                                        ConfirmMessage = (is_open ? "Đóng" : "Mở") + " dự án này?",
-                                                        ExtraMessage = "Freelancer "+ (is_open ? "không thể" : "có thể") + " nhìn thấy dự án này!",
+                                                        ConfirmMessage = (is_open ? "Close" : "Open") + " this project?",
+                                                        ExtraMessage = "Freelancer "+ (is_open ? "cannot" : "can") + " see this project!",
                                                         Handle = "location.reload();"
                                                     },
                                                     new() {
-                                                        Title = "Xóa",
+                                                        Title = "Delete",
                                                         Icon = "bi-trash",
                                                         CssClass = "text-danger",
                                                         OnClick = $"deleteItem({job.Id})"

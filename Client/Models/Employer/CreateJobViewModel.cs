@@ -23,6 +23,8 @@ namespace Client.Models.Employer
 
         public List<SkillDto> Skills { get; set; } = [];
 
+        public int ApplicationsCount { get; set; } = 0;
+
         public List<IFormFile>? AttachedImages { get; set; }
     }
 }

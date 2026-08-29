@@ -1,6 +1,6 @@
 @model List<BusinessObjects.DTOs.EmployerApplicationDto>
 @{
-    ViewBag.Title = "Quản lý đơn ứng tuyển";
+    ViewBag.Title = "Manage Applications";
     Layout = "_Layout";
 }
 
@@ -11,8 +11,8 @@
         <div class="fl-settings-content">
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <div>
-                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-person me-2 text-primary"></i>Quản lý Đơn Ứng Tuyển</h4>
-                    <p class="text-muted mb-0 small">Quản lý và duyệt hồ sơ Freelancer ứng tuyển dự án của bạn</p>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-person me-2 text-primary"></i>Manage Applications</h4>
+                    <p class="text-muted mb-0 small">Manage and review freelancer applications for your projects</p>
                 </div>
             </div>
 
@@ -21,13 +21,13 @@
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-dark">
                     <tr>
-                        <th class="ps-4">Tên Freelancer</th>
-                        <th>Dự án ứng tuyển</th>
-                        <th>Ngày nộp</th>
-                        <th>Trạng thái</th>
-                        <th>Thư giới thiệu</th>
+                        <th class="ps-4">Freelancer Name</th>
+                        <th>Applied Project</th>
+                        <th>Applied Date</th>
+                        <th>Status</th>
+                        <th>Cover Letter</th>
                         <th>CV</th>
-                        <th class="text-end pe-4">Hành động</th>
+                        <th class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -46,37 +46,37 @@
                                 <td>
                                     @if (app.Status == "PENDING")
                                     {
-                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Đang chờ</span>
+                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Pending</span>
                                     }
                                     else if (app.Status == "ACCEPTED" || app.Status == "IN_PROGRESS")
                                     {
-                                        <span class="badge bg-info px-3 py-2 rounded-pill">Đang thực hiện</span>
+                                        <span class="badge bg-info px-3 py-2 rounded-pill">In Progress</span>
                                     }
                                     else if (app.Status == "COMPLETED")
                                     {
-                                        <span class="badge bg-success px-3 py-2 rounded-pill">Hoàn thành</span>
+                                        <span class="badge bg-success px-3 py-2 rounded-pill">Completed</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-danger px-3 py-2 rounded-pill">Từ chối</span>
+                                        <span class="badge bg-danger px-3 py-2 rounded-pill">Rejected</span>
                                     }
                                 </td>
                                  <td>
                                      <button class="btn btn-sm btn-light text-dark rounded-pill px-2.5 py-1 border shadow-none" 
                                              onclick="showCoverLetter('@app.FreelancerName', '@Html.Raw(System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(app.CoverLetter))', '@(app.CvUrl ?? "")')">
-                                         <i class="bi bi-file-earmark-text text-primary me-1"></i>Xem thư
+                                         <i class="bi bi-file-earmark-text text-primary me-1"></i>View Letter
                                      </button>
                                  </td>
                                  <td>
                                      @if (!string.IsNullOrEmpty(app.CvUrl))
                                      {
                                          <a href="@app.CvUrl" target="_blank" class="btn btn-sm btn-light text-primary rounded-pill px-2.5 py-1 border shadow-none">
-                                             <i class="bi bi-file-earmark-arrow-down me-1"></i>Tải CV
+                                             <i class="bi bi-file-earmark-arrow-down me-1"></i>Download CV
                                          </a>
                                      }
                                      else
                                      {
-                                         <span class="text-muted opacity-50 small">Không có</span>
+                                         <span class="text-muted opacity-50 small">Not available</span>
                                      }
                                  </td>
                                  <td class="text-end pe-4">
@@ -87,14 +87,14 @@
                                                  <input type="hidden" name="id" value="@app.Id" />
                                                  <input type="hidden" name="status" value="2" />
                                                  <button type="submit" class="btn btn-sm btn-success rounded-pill px-2.5 py-1 shadow-none">
-                                                     <i class="bi bi-check-lg me-1"></i>Nhận
+                                                     <i class="bi bi-check-lg me-1"></i>Accept
                                                  </button>
                                              </form>
                                              <form asp-action="Approve" method="post" class="d-inline">
                                                  <input type="hidden" name="id" value="@app.Id" />
                                                  <input type="hidden" name="status" value="3" />
                                                  <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-2.5 py-1 shadow-none">
-                                                     <i class="bi bi-x-lg me-1"></i>Từ chối
+                                                     <i class="bi bi-x-lg me-1"></i>Reject
                                                  </button>
                                              </form>
                                          }
@@ -103,8 +103,8 @@
                                              <form asp-action="Complete" method="post" class="d-inline">
                                                  <input type="hidden" name="id" value="@app.Id" />
                                                  <button type="submit" class="btn btn-sm btn-primary rounded-pill px-2.5 py-1 shadow-none"
-                                                         onclick="return confirm('Xác nhận hoàn thành dự án? Tiền từ ví của bạn sẽ được chuyển cho Freelancer (sau khi khấu trừ 10% hoa hồng hệ thống).')">
-                                                     <i class="bi bi-check-circle me-1"></i>Hoàn thành
+                                                         onclick="return confirm('Confirm project completion? The money from your wallet will be transferred to the Freelancer (after deducting 10% system commission).')">
+                                                     <i class="bi bi-check-circle me-1"></i>Complete
                                                  </button>
                                              </form>
                                          }
@@ -113,17 +113,17 @@
                                              if (!app.IsReviewed)
                                              {
                                                  <button class="btn btn-sm btn-warning text-dark rounded-pill px-2.5 py-1 fw-medium shadow-none" onclick="openReviewModal(@app.FreelancerProfileId, '@app.FreelancerName')">
-                                                     <i class="bi bi-star-fill me-1"></i>Đánh giá
+                                                     <i class="bi bi-star-fill me-1"></i>Review
                                                  </button>
                                              }
                                              else
                                              {
-                                                 <span class="text-muted small me-1">Đã đánh giá</span>
+                                                 <span class="text-muted small me-1">Reviewed</span>
                                              }
                                          }
                                          else
                                          {
-                                             <span class="text-muted small me-1">Đã hoàn tất</span>
+                                             <span class="text-muted small me-1">Completed</span>
                                          }
                                          
                                          <button type="button" class="btn btn-sm btn-outline-danger rounded-circle p-0 d-inline-flex align-items-center justify-content-center" style="width: 28px; height: 28px;" onclick="openReportFreelancerModal(@app.FreelancerProfileId)" title="Báo cáo vi phạm ứng viên này">
@@ -139,7 +139,7 @@
                         <tr>
                             <td colspan="7" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                                Chưa có đơn ứng tuyển nào được nộp cho các dự án của bạn.
+                                No applications have been submitted for your projects yet.
                             </td>
                         </tr>
                     }
@@ -154,19 +154,19 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title fw-bold" id="modalTitle">Thư giới thiệu</h5>
+                <h5 class="modal-title fw-bold" id="modalTitle">Cover Letter</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div id="modalCvLink" class="mb-3 d-none">
-                    <label class="fw-bold text-muted small mb-1">CV đính kèm:</label>
+                    <label class="fw-bold text-muted small mb-1">Attached CV:</label>
                     <div>
                         <a id="modalCvAnchor" href="#" target="_blank" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-file-earmark-arrow-down me-1"></i> Tải CV
+                            <i class="bi bi-file-earmark-arrow-down me-1"></i> Download CV
                         </a>
                     </div>
                 </div>
-                <label class="fw-bold text-muted small mb-1">Thư giới thiệu:</label>
+                <label class="fw-bold text-muted small mb-1">Cover Letter:</label>
                 <div id="modalBody" style="white-space: pre-line; line-height: 1.6;"></div>
             </div>
         </div>
@@ -178,7 +178,7 @@
         <div class="modal-content">
             <form asp-action="CreateReview" asp-controller="Employer" method="post">
                 <div class="modal-header">
-                    <h5 class="modal-title">Đánh giá Freelancer</h5>
+                    <h5 class="modal-title">Review Freelancer</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
@@ -190,24 +190,24 @@
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Số sao (1-5)</label>
+                        <label class="form-label fw-bold">Rating (1-5)</label>
                         <select name="Rating" class="form-select" required>
-                            <option value="5" selected>5 ⭐⭐⭐⭐⭐ (Xuất sắc)</option>
-                            <option value="4">4 ⭐⭐⭐⭐ (Tốt)</option>
-                            <option value="3">3 ⭐⭐⭐ (Khá)</option>
-                            <option value="2">2 ⭐⭐ (Trung bình)</option>
-                            <option value="1">1 ⭐ (Kém)</option>
+                            <option value="5" selected>5 ⭐⭐⭐⭐⭐ (Excellent)</option>
+                            <option value="4">4 ⭐⭐⭐⭐ (Good)</option>
+                            <option value="3">3 ⭐⭐⭐ (Fair)</option>
+                            <option value="2">2 ⭐⭐ (Average)</option>
+                            <option value="1">1 ⭐ (Poor)</option>
                         </select>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Nhận xét chi tiết</label>
-                        <textarea name="Comment" class="form-control" rows="3" required placeholder="Nhập cảm nhận của bạn về chất lượng công việc của Freelancer này..."></textarea>
+                        <label class="form-label fw-bold">Detailed Review</label>
+                        <textarea name="Comment" class="form-control" rows="3" required placeholder="Enter your feedback on the quality of this Freelancer's work..."></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Gửi đánh giá</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Review</button>
                 </div>
             </form>
         </div>
@@ -217,7 +217,7 @@
 @section Scripts {
     <script>
         function showCoverLetter(name, content, cvUrl) {
-            document.getElementById('modalTitle').innerText = 'Hồ sơ ứng tuyển của ' + name;
+            document.getElementById('modalTitle').innerText = 'Cover Letter of ' + name;
             document.getElementById('modalBody').innerText = content;
 
             var cvLinkDiv = document.getElementById('modalCvLink');

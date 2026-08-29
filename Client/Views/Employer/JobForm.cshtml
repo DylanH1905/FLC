@@ -2,7 +2,7 @@
 @model CreateJobViewModel
 
 @{
-    ViewBag.Title = ViewBag.IsEdit == true ? "Chỉnh sửa tin tuyển dụng" : "Đăng tin tuyển dụng mới";
+    ViewBag.Title = ViewBag.IsEdit == true ? "Edit Job Posting" : "Create New Job Posting";
     Layout = "_Layout";
 }
 
@@ -10,13 +10,13 @@
 
     <div class="mb-4">
         <h2 class="fw-bold mb-1">
-            @(ViewBag.IsEdit == true ? "Chỉnh sửa tin tuyển dụng" : "Đăng tin tuyển dụng mới")
+            @(ViewBag.IsEdit == true ? "Edit Job Posting" : "Create New Job Posting")
         </h2>
 
         <p class="text-muted mb-0">
             @(ViewBag.IsEdit == true
-                ? "Cập nhật chi tiết công việc để thu hút các ứng viên tốt nhất."
-                : "Mô tả công việc rõ ràng để thu hút đúng ứng viên phù hợp.")
+                ? "Update the job details to attract the best candidates."
+                : "Clearly describe the job to attract the right candidates.")
         </p>
     </div>
 
@@ -31,45 +31,45 @@
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
             <div class="card-body p-4">
 
-                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-1"></i> Thông tin cơ bản</h5>
+                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle text-primary me-1"></i> Basic Information</h5>
 
                 <div class="mb-3">
-                    <label asp-for="Title" class="form-label fw-semibold">Tiêu đề công việc</label>
+                    <label asp-for="Title" class="form-label fw-semibold">Job Title</label>
                     <input asp-for="Title"
                            class="form-control form-control-lg"
                            style="border-radius: 10px;"
-                           placeholder="Ví dụ: Lập trình viên Senior ASP.NET Developer" />
+                           placeholder="E.g.: Senior ASP.NET Developer" />
                     <span asp-validation-for="Title" class="text-danger"></span>
                 </div>
 
                 <div class="row g-3">
 
                     <div class="col-md-6">
-                        <label asp-for="CategoryId" class="form-label fw-semibold">Ngành nghề (Category)</label>
+                        <label asp-for="CategoryId" class="form-label fw-semibold">Category</label>
 
                         <select asp-for="CategoryId" class="form-select category-select">
-                            <option value="">Chọn hoặc nhập ngành nghề mới...</option>
+                            <option value="">Select or enter a new category...</option>
                             @foreach (var item in Model.Categories)
                             {
                                 <option value="@item.Id">@item.Name</option>
                             }
                         </select>
                         <div class="form-text mt-1 text-muted small">
-                            Chọn ngành nghề có sẵn hoặc tự nhập ngành nghề mới nếu chưa có.
+                            Select an existing category or enter a new one if not available.
                         </div>
                     </div>
 
                     <div class="col-md-3">
-                        <label asp-for="Budget" class="form-label fw-semibold">Ngân sách (VNĐ)</label>
+                        <label asp-for="Budget" class="form-label fw-semibold">Budget (VND)</label>
                         <div class="input-group">
-                            <input asp-for="Budget" class="form-control" style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;" placeholder="Ví dụ: 5000000" />
+                            <input asp-for="Budget" class="form-control" style="border-top-left-radius: 10px; border-bottom-left-radius: 10px;" placeholder="E.g.: 5000000" />
                             <span class="input-group-text" style="border-top-right-radius: 10px; border-bottom-right-radius: 10px;">VNĐ</span>
                         </div>
                         <span asp-validation-for="Budget" class="text-danger"></span>
                     </div>
 
                     <div class="col-md-3">
-                        <label asp-for="Deadline" class="form-label fw-semibold">Hạn chót ứng tuyển</label>
+                        <label asp-for="Deadline" class="form-label fw-semibold">Application Deadline</label>
                         <input asp-for="Deadline" type="date" class="form-control" style="border-radius: 10px;" />
                         <span asp-validation-for="Deadline" class="text-danger"></span>
                     </div>
@@ -82,22 +82,22 @@
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
             <div class="card-body p-4">
 
-                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-text text-primary me-1"></i> Chi tiết công việc</h5>
+                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-text text-primary me-1"></i> Job Details</h5>
 
                 <div class="mb-3 text-muted small">
-                    Mô tả rõ ràng trách nhiệm, yêu cầu và quyền lợi để thu hút ứng viên.
+                    Clearly describe the responsibilities, requirements, and benefits to attract candidates.
                 </div>
 
                 <textarea asp-for="Description"
                           rows="8"
                           class="form-control"
-                          placeholder="Nhập mô tả công việc chi tiết tại đây..."></textarea>
+                          placeholder="Enter the detailed job description here..."></textarea>
 
                 <div class="mt-4 border-top pt-3">
-                    <label class="form-label fw-semibold text-dark"><i class="bi bi-images text-primary me-1"></i> Đính kèm hình ảnh minh họa (Tối đa 3 ảnh)</label>
+                    <label class="form-label fw-semibold text-dark"><i class="bi bi-images text-primary me-1"></i> Attach Illustrative Images (Up to 3 images)</label>
                     <input type="file" name="AttachedImages" class="form-control" multiple accept="image/*" id="attachedImagesInput" style="border-radius: 10px; height: 45px;" />
                     <div class="form-text text-muted small mt-1">
-                        <i class="bi-info-circle"></i> Định dạng: JPG, PNG, WEBP. Chọn tối đa 3 ảnh minh họa kèm theo.
+                        <i class="bi-info-circle"></i> Formats: JPG, PNG, WEBP. Select up to 3 illustrative images.
                     </div>
                     <div id="imagePreviewContainer" class="d-flex gap-2 mt-3 flex-wrap"></div>
                 </div>
@@ -108,7 +108,7 @@
         <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px;">
             <div class="card-body p-4">
 
-                <h5 class="fw-bold mb-3"><i class="bi bi-tag text-primary me-1"></i> Kỹ năng yêu cầu</h5>
+                <h5 class="fw-bold mb-3"><i class="bi bi-tag text-primary me-1"></i> Required Skills</h5>
 
                 <select asp-for="SkillIds"
                         multiple
@@ -122,7 +122,7 @@
                 </select>
 
                 <div class="form-text mt-2 text-muted small">
-                    Chọn các kỹ năng chuyên môn có sẵn hoặc tự gõ rồi nhấn Enter để thêm mới.
+                    Select existing professional skills or type and press Enter to add new ones.
                 </div>
 
             </div>
@@ -132,20 +132,45 @@
         {
             <div class="alert alert-info mt-4 border-0 shadow-sm" style="border-radius: 12px;">
                 <i class="bi bi-info-circle-fill text-info me-2"></i>
-                <strong>Lưu ý phí đăng tin:</strong> Phí đăng tin tuyển dụng là <strong>50.000 VNĐ</strong> và sẽ được trừ trực tiếp từ số dư ví của bạn khi tin tuyển dụng được xuất bản.
+                <strong>Note on posting fee:</strong> The recruitment posting fee is <strong>50,000 VND</strong> and will be directly deducted from your wallet balance when the job posting is published.
             </div>
         }
 
         <div class="d-flex justify-content-between align-items-center mt-4">
 
             <a asp-action="MyJobs" class="btn btn-outline-secondary px-4 py-2" style="border-radius: 10px;">
-                Hủy bỏ
+                <i class="bi bi-person-lines-fill me-2 text-primary"></i>Applicants (@Model.ApplicationsCount)
             </a>
 
-            <button type="submit" class="btn btn-primary px-5 py-2" style="border-radius: 10px;">
+            @if (ViewBag.IsEdit == true && ViewBag.IsDraft == true)
+            {
+                <div class="d-flex gap-2">
+                    <button type="submit" name="submitAction" value="save" class="btn btn-outline-primary px-4 py-2" style="border-radius: 10px;">
+                        <i class="bi bi-save me-2"></i>Save Changes
+                    </button>
+                    <button type="submit" name="submitAction" value="publish" class="btn btn-primary px-4 py-2" style="border-radius: 10px;">
+                        <i class="bi bi-send-fill me-2"></i>Publish
+                    </button>
+                </div>
+            }
+            else if (ViewBag.IsEdit != true)
+            {
+                <div class="d-flex gap-2">
+                    <button type="submit" name="submitAction" value="draft" class="btn btn-outline-primary px-4 py-2" style="border-radius: 10px;">
+                        <i class="bi bi-save me-2"></i>Save Draft
+                    </button>
+                    <button type="submit" name="submitAction" value="publish" class="btn btn-primary px-4 py-2" style="border-radius: 10px;">
+                        <i class="bi bi-send-fill me-2"></i>Post Job
+                    </button>
+                </div>
+            }
+            else
+            {
+                <button type="submit" name="submitAction" value="save" class="btn btn-primary px-5 py-2" style="border-radius: 10px;">
                 <i class="bi bi-send-fill me-2"></i>
-                @(ViewBag.IsEdit == true ? "Cập nhật công việc" : "Đăng tuyển công việc")
-            </button>
+                Update Job
+                </button>
+            }
 
         </div>
 
@@ -158,7 +183,7 @@
     <script>
         $('.category-select').val('@Model.CategoryId').trigger('change').select2({
             width: '100%',
-            placeholder: 'Chọn hoặc nhập ngành nghề...',
+            placeholder: 'Select or enter a profession...',
             tags: true
         });
         
@@ -166,7 +191,7 @@
 
         $('.skill-select').select2({
             width: '100%',
-            placeholder: 'Chọn hoặc nhập kỹ năng cần thiết...',
+            placeholder: 'Select or enter required skills...',
             tags: true
         });
     </script>
@@ -250,7 +275,7 @@
                 const files = Array.from(this.files);
                 
                 if (selectedFiles.length + files.length > 3) {
-                    alert('Ban chi duoc chon toi da 3 anh!');
+                    alert('You can only select up to 3 images!');
                     this.value = '';
                     const dataTransfer = new DataTransfer();
                     selectedFiles.forEach(file => dataTransfer.items.add(file));

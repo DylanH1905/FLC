@@ -156,38 +156,38 @@
                     <div class="d-flex align-items-center gap-3 mb-5">
                         <img class="brand-logo"
                              src="~/image/Logo.png"
-                             alt="TopLancer" />
+                             alt="FJMS" />
 
                         <div>
-                            <h3 class="fw-bold mb-1">TopLancer</h3>
-                            <div class="small opacity-75">Hệ thống kết nối Freelancer</div>
+                            <h3 class="fw-bold mb-1">FJMS</h3>
+                            <div class="small opacity-75">Freelancer Job Matching System</div>
                         </div>
                     </div>
 
                     <h1 class="fw-bold mb-4" style="font-size: 42px; line-height: 1.1;">
-                        Tham gia<br />
-                        TopLancer
+                        Join<br />
+                        FJMS
                     </h1>
 
                     <p class="opacity-90" style="line-height: 1.7; max-width: 360px;">
-                        Tạo tài khoản để bắt đầu kết nối với Freelancer hoặc Employer,
-                        quản lý dự án và mở rộng cơ hội làm việc.
+                        Create an account to start connecting with Freelancers or Employers,
+                        manage projects, and expand your work opportunities.
                     </p>
                 </div>
 
                 <div class="mt-5">
                     <div class="d-flex gap-4 flex-wrap">
                         <div>
-                            <h3 class="fw-bold mb-1">Nhanh</h3>
-                            <small>Đăng ký tức thì</small>
+                            <h3 class="fw-bold mb-1">Fast</h3>
+                            <small>Instant registration</small>
                         </div>
                         <div>
-                            <h3 class="fw-bold mb-1">An toàn</h3>
-                            <small>Bảo mật tuyệt đối</small>
+                            <h3 class="fw-bold mb-1">Secure</h3>
+                            <small>Absolute security</small>
                         </div>
                         <div>
-                            <h3 class="fw-bold mb-1">Dễ dàng</h3>
-                            <small>Thao tác đơn giản</small>
+                            <h3 class="fw-bold mb-1">Easy</h3>
+                            <small>Simple operation</small>
                         </div>
                     </div>
                 </div>
@@ -197,15 +197,15 @@
             <div class="col-lg-7 auth-right">
 
                 <div class="mb-4">
-                    <h2 class="fw-bold mb-2">Tạo tài khoản ✨</h2>
-                    <p class="text-muted mb-0">Đăng ký để tiếp tục sử dụng hệ thống</p>
+                    <h2 class="fw-bold mb-2">Create an Account ✨</h2>
+                    <p class="text-muted mb-0">Register to continue using the system</p>
                 </div>
 
                 <form asp-action="Register" method="post">
                     @Html.AntiForgeryToken()
 
                     <div class="mb-4">
-                        <label class="fw-semibold mb-3 d-block">Chọn vai trò của bạn</label>
+                        <label class="fw-semibold mb-3 d-block">Select your role</label>
 
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -226,7 +226,7 @@
                                              >
                                         <div>
                                             <h6 class="mb-1 fw-bold">Freelancer</h6>
-                                            <small class="text-muted">Tìm kiếm việc làm & dự án</small>
+                                            <small class="text-muted">Looking for jobs & projects</small>
                                         </div>
                                     </div>
                                 </label>
@@ -251,7 +251,7 @@
 
                                         <div>
                                             <h6 class="mb-1 fw-bold">Employer</h6>
-                                            <small class="text-muted">Đăng tin & tuyển dụng</small>
+                                            <small class="text-muted">Posting jobs & recruiting</small>
                                         </div>
 
                                     </div>
@@ -262,9 +262,9 @@
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label asp-for="Name" class="fw-semibold mb-2">Họ và tên</label>
+                            <label asp-for="Name" class="fw-semibold mb-2">Full Name</label>
                             <div class="input-group mb-1">
-                                <input asp-for="Name" class="form-control" placeholder="Họ và tên" maxlength="255">
+                                <input asp-for="Name" class="form-control" placeholder="Full Name" maxlength="255">
                                 <span class="input-group-text bg-white">
                                     <i class="fas fa-user text-muted"></i>
                                 </span>
@@ -273,9 +273,9 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label asp-for="Email" class="fw-semibold mb-2">Email</label>
+                            <label asp-for="Email" class="fw-semibold mb-2">Email Address</label>
                             <div class="input-group mb-1">
-                                <input asp-for="Email" type="email" class="form-control" placeholder="Email">
+                                <input asp-for="Email" type="email" class="form-control" placeholder="Email Address">
                                 <span class="input-group-text bg-white">
                                     <i class="fas fa-envelope text-muted"></i>
                                 </span>
@@ -284,9 +284,9 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label asp-for="Password" class="fw-semibold mb-2">Mật khẩu</label>
+                            <label asp-for="Password" class="fw-semibold mb-2">Password</label>
                             <div class="input-group mb-1">
-                                <input asp-for="Password" type="password" class="form-control" placeholder="Mật khẩu">
+                                <input asp-for="Password" type="password" class="form-control" placeholder="Password">
                                 <span class="input-group-text bg-white">
                                     <i class="fas fa-lock text-muted"></i>
                                 </span>
@@ -295,9 +295,9 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label asp-for="ConfirmPassword" class="fw-semibold mb-2">Xác nhận mật khẩu</label>
+                            <label asp-for="ConfirmPassword" class="fw-semibold mb-2">Confirm Password</label>
                             <div class="input-group mb-1">
-                                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Xác nhận mật khẩu">
+                                <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Confirm Password">
                                 <span class="input-group-text bg-white">
                                     <i class="fas fa-lock text-muted"></i>
                                 </span>
@@ -320,8 +320,8 @@
                     </button>
 
                     <div class="mt-4 text-center">
-                        <span class="text-muted">Bạn đã có tài khoản? </span>
-                        <a asp-action="Login" class="small-link">Đăng nhập tại đây</a>
+                        <span class="text-muted">Already have an account? </span>
+                        <a asp-action="Login" class="small-link">Login here</a>
                     </div>
                 </form>
             </div>

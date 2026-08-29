@@ -21,9 +21,6 @@ namespace API.Controllers
         public FinanceController(AppDbContext context, IMapper mapper, IUserService user)
             : base(context, mapper, user) { }
 
-        /// <summary>
-        /// Danh sach tat ca vi Employer + Freelancer (co search keyword)
-        /// </summary>
         [HttpGet("wallets")]
         public async Task<IActionResult> GetWallets([FromQuery] string? keyword)
         {
@@ -59,9 +56,6 @@ namespace API.Controllers
             return Ok(result);
         }
 
-        /// <summary>
-        /// Nap tien cho user
-        /// </summary>
         [HttpPost("deposit")]
         public async Task<IActionResult> Deposit([FromBody] AdjustBalanceDto dto)
         {
@@ -75,7 +69,6 @@ namespace API.Controllers
             if (user == null)
                 return NotFound("User not found");
 
-            // Tao vi neu chua co
             if (user.Wallet == null)
             {
                 user.Wallet = new Wallet
@@ -97,13 +90,13 @@ namespace API.Controllers
                 TransactionCode = TransactionType.DEPOSIT+"-"+ DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 Amount = dto.Amount,
                 BalanceAfter = user.Wallet.Balance,
-                Description = dto.Description ?? "Nap tien tu Finance Manager"
+                Description = dto.Description ?? "Deposit from Finance Manager"
             });
 
             _context.Notifications.Add(new Notification
             {
                 AccountId = user.Id,
-                Content = $"Tai khoan {user.FullName} +{dto.Amount:N0} VND.\nLy do: {dto.Description ?? "Khong co mo ta"}.\nSo du hien tai: {user.Wallet.Balance:N0} VND."
+                Content = $"Account {user.FullName} +{dto.Amount:N0} VND.\nReason: {dto.Description ?? "No description"}.\nCurrent balance: {user.Wallet.Balance:N0} VND."
             });
 
             await _context.SaveChangesAsync();
@@ -111,9 +104,6 @@ namespace API.Controllers
             return Ok(new { balance = user.Wallet.Balance });
         }
 
-        /// <summary>
-        /// Rut tien tu user
-        /// </summary>
         [HttpPost("withdraw")]
         public async Task<IActionResult> Withdraw([FromBody] AdjustBalanceDto dto)
         {
@@ -140,13 +130,13 @@ namespace API.Controllers
                 TransactionCode = TransactionType.WITHDRAW + "-"+ DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 Amount = -dto.Amount,
                 BalanceAfter = user.Wallet.Balance,
-                Description = dto.Description ?? "Rut tien tu Finance Manager"
+                Description = dto.Description ?? "Withdraw from Finance Manager"
             });
 
             _context.Notifications.Add(new Notification
             {
                 AccountId = user.Id,
-                Content = $"Tai khoan {user.FullName} -{dto.Amount:N0} VND.\nLy do: {dto.Description ?? "Khong co mo ta"}.\nSo du hien tai: {user.Wallet.Balance:N0} VND."
+                Content = $"Account {user.FullName} -{dto.Amount:N0} VND.\nReason: {dto.Description ?? "No description"}.\nCurrent balance: {user.Wallet.Balance:N0} VND."
             });
 
             await _context.SaveChangesAsync();

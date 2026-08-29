@@ -115,32 +115,32 @@ namespace Client.Controllers
 
             return response.IsSuccessStatusCode;
         }
-        
+
         protected async Task<bool> UploadFileAsync(string endpoint, IFormFile file)
         {
-            var client = CreateClient(); 
+            var client = CreateClient();
             using var content = new MultipartFormDataContent();
             using var fileStream = file.OpenReadStream();
             using var streamContent = new StreamContent(fileStream);
-            
+
             streamContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
-            
+
             content.Add(streamContent, "file", file.FileName);
             var response = await client.PostAsync(endpoint, content);
-    
+
             return response.IsSuccessStatusCode;
         }
 
         protected async Task<string?> UploadJobImageAsync(string endpoint, IFormFile file)
         {
-            var client = CreateClient(); 
+            var client = CreateClient();
             using var content = new MultipartFormDataContent();
             using var fileStream = file.OpenReadStream();
             using var streamContent = new StreamContent(fileStream);
-            
+
             streamContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
             content.Add(streamContent, "file", file.FileName);
-            
+
             var response = await client.PostAsync(endpoint, content);
             if (response.IsSuccessStatusCode)
             {
@@ -185,35 +185,35 @@ namespace Client.Controllers
 
 
 
-    [HttpPost("change-password")]
-    public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
-    {
-        if (!ModelState.IsValid)
-            return View(model);
-        try
+        [HttpPost("change-password")]
+        public async Task<IActionResult> ChangePassword(ChangePasswordViewModel model)
         {
-            var success = await PutAsync("api/auth/change-password", new
+            if (!ModelState.IsValid)
+                return View(model);
+            try
             {
-                OldPassword = model.OldPassword,
-                NewPassword = model.NewPassword,
-                ConfirmPassword = model.ConfirmPassword
-            });
+                var success = await PutAsync("api/auth/change-password", new
+                {
+                    OldPassword = model.OldPassword,
+                    NewPassword = model.NewPassword,
+                    ConfirmPassword = model.ConfirmPassword
+                });
 
-            if (success)
-            {
-                TempData["Success"] = "Password changed successfully!";
+                if (success)
+                {
+                    TempData["Success"] = "Password changed successfully!";
+                    return RedirectToAction("ChangePassword");
+                }
+
+                TempData["Error"] = "Failed to change password";
                 return RedirectToAction("ChangePassword");
             }
-
-            TempData["Error"] = "Failed to change password";
-            return RedirectToAction("ChangePassword");
+            catch (Exception e)
+            {
+                TempData["Error"] = ParseErrorMessage(e.Message);
+                return RedirectToAction("ChangePassword");
+            }
         }
-        catch (Exception e)
-        {
-            TempData["Error"] = ParseErrorMessage(e.Message);
-            return RedirectToAction("ChangePassword");
-        }
-    }
 
         protected string ParseErrorMessage(string rawError)
         {
@@ -244,7 +244,7 @@ namespace Client.Controllers
                                         msg = "Mật khẩu phải chứa ít nhất 6 ký tự.";
                                     else if (msg.Contains("Email already exists") || msg.Contains("Email already in use"))
                                         msg = "Địa chỉ email đã tồn tại hoặc đang được sử dụng.";
-                                    
+
                                     sb.AppendLine(msg);
                                 }
                             }

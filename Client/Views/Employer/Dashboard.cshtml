@@ -2,7 +2,7 @@
 @model Client.Models.Employer.EmployerDashboardViewModel
 
 @{
-    ViewBag.Title = "Bảng điều khiển";
+    ViewBag.Title = "Dashboard";
     Layout = "_Layout";
 }
 
@@ -137,11 +137,11 @@
 
         <div>
             <h2 class="fw-bold mb-1">
-                Bảng điều khiển
+                Dashboard
             </h2>
 
             <p class="text-muted mb-0">
-                Quản lý các dự án tuyển dụng và xem đơn ứng tuyển của ứng viên.
+                Manage your job postings and view applications from candidates.
             </p>
         </div>
 
@@ -152,7 +152,7 @@
                class="btn btn-primary px-4">
 
                 <i class="bi bi-plus-circle me-2"></i>
-                Đăng việc mới
+                Post New Job
             </a>
 
             <a asp-controller="Employer"
@@ -160,7 +160,7 @@
                class="btn btn-outline-primary px-4">
 
                 <i class="bi bi-people me-2"></i>
-                Duyệt ứng tuyển
+                Review Applications
             </a>
 
         </div>
@@ -182,7 +182,7 @@
                 </div>
 
                 <div class="stat-label">
-                    Tổng số dự án
+                    Total Projects
                 </div>
 
             </div>
@@ -202,7 +202,7 @@
                 </div>
 
                 <div class="stat-label">
-                    Dự án đang tuyển
+                    Active Projects
                 </div>
 
             </div>
@@ -222,7 +222,7 @@
                 </div>
 
                 <div class="stat-label">
-                    Tổng đơn ứng tuyển
+                    Total Applications
                 </div>
 
             </div>
@@ -242,7 +242,7 @@
                 </div>
 
                 <div class="stat-label">
-                    Đơn chờ duyệt
+                    Pending Applications
                 </div>
 
             </div>
@@ -255,7 +255,7 @@
 
         <div class="section-title">
             <i class="bi bi-lightning-charge-fill text-warning"></i>
-            Thao tác nhanh
+            Quick Actions
         </div>
 
         <div class="row g-3">
@@ -269,7 +269,7 @@
                     <i class="bi bi-plus-circle fs-4"></i>
 
                     <span>
-                        Đăng việc mới
+                        Post New Job
                     </span>
 
                 </a>
@@ -285,7 +285,7 @@
                     <i class="bi bi-briefcase fs-4"></i>
 
                     <span>
-                        Quản lý dự án
+                        Manage Projects
                     </span>
 
                 </a>
@@ -301,7 +301,7 @@
                     <i class="bi bi-person-check fs-4"></i>
 
                     <span>
-                        Duyệt đơn ứng tuyển
+                        Review Applications
                     </span>
 
                 </a>
@@ -317,7 +317,7 @@
                     <i class="bi bi-building fs-4"></i>
 
                     <span>
-                        Hồ sơ công ty
+                        Company Profile
                     </span>
 
                 </a>
@@ -336,7 +336,7 @@
 
                 <div class="section-title">
                     <i class="bi bi-briefcase text-primary"></i>
-                    Dự án gần đây
+                    Recent Jobs
                 </div>
 
                 @if (Model.RecentJobs != null && Model.RecentJobs.Any())
@@ -363,13 +363,13 @@
                                         <div class="text-muted small mt-2">
 
                                             <i class="bi bi-people me-1"></i>
-                                            @job.ApplicationCount đơn ứng tuyển
+                                            @job.ApplicationCount applications
 
                                             <span class="mx-2">•</span>
 
                                             <i class="bi bi-calendar-event me-1"></i>
-                                            Hạn nộp:
-                                            @(job.Deadline?.ToString("dd/MM/yyyy") ?? "Không có")
+                                            Deadline:
+                                            @(job.Deadline?.ToString("dd/MM/yyyy") ?? "N/A")
 
                                         </div>
 
@@ -378,13 +378,13 @@
                                     @if (job.IsActive)
                                     {
                                         <span class="badge-status bg-success text-white">
-                                            Hoạt động
+                                            Active
                                         </span>
                                     }
                                     else
                                     {
                                         <span class="badge-status bg-secondary text-white">
-                                            Đã đóng
+                                            Closed
                                         </span>
                                     }
 
@@ -432,7 +432,7 @@
                            asp-action="MyJobs"
                            class="text-decoration-none fw-500 text-primary">
 
-                            Xem tất cả dự án
+                            View All Jobs
                             <i class="bi bi-arrow-right"></i>
 
                         </a>
@@ -450,11 +450,11 @@
                              onerror="this.style.display='none'" />
 
                         <h6 class="fw-semibold">
-                            Chưa có dự án nào được đăng
+                            No jobs posted yet
                         </h6>
 
                         <p class="text-muted mb-3">
-                            Bắt đầu tuyển dụng bằng cách đăng dự án đầu tiên của bạn.
+                            Start hiring by posting your first job.
                         </p>
 
                         <a asp-controller="Employer"
@@ -462,7 +462,7 @@
                            class="btn btn-primary">
 
                             <i class="bi bi-plus-circle me-2"></i>
-                            Đăng dự án đầu tiên
+                            Post Your First Job
 
                         </a>
 
@@ -479,7 +479,7 @@
 
                 <div class="section-title">
                     <i class="bi bi-people-fill text-success"></i>
-                    Đơn ứng tuyển mới nhất
+                    Recent Applications
                 </div>
 
                 @if (Model.RecentApplications != null && Model.RecentApplications.Any())
@@ -506,7 +506,7 @@
                                         <div class="text-muted small mt-1">
 
                                             <i class="bi bi-briefcase me-1"></i>
-                                            Ứng tuyển cho
+                                            Applied for
                                             <strong>@app.JobTitle</strong>
 
                                         </div>
@@ -525,25 +525,25 @@
                                         @if (app.Status == ApplicationStatus.PENDING)
                                         {
                                             <span class="badge-status bg-warning text-dark">
-                                                Chờ duyệt
+                                                Pending
                                             </span>
                                         }
                                         else if (app.Status == ApplicationStatus.ACCEPTED)
                                         {
                                             <span class="badge-status bg-success text-white">
-                                                Đã duyệt
+                                                Accepted
                                             </span>
                                         }
                                         else if (app.Status == ApplicationStatus.REJECTED)
                                         {
                                             <span class="badge-status bg-danger text-white">
-                                                Từ chối
+                                                Rejected
                                             </span>
                                         }
                                         else if (app.Status == ApplicationStatus.CANCELLED)
                                         {
                                             <span class="badge-status bg-secondary text-white">
-                                                Đã hủy
+                                                Cancelled
                                             </span>
                                         }
 
@@ -562,7 +562,7 @@
                            asp-action="Applications"
                            class="text-decoration-none fw-500 text-primary">
 
-                            Xem tất cả đơn ứng tuyển
+                            View All Applications
                             <i class="bi bi-arrow-right"></i>
 
                         </a>
@@ -580,11 +580,11 @@
                              onerror="this.style.display='none'" />
 
                         <h6 class="fw-semibold">
-                            Chưa có đơn ứng tuyển nào
+                            No applications yet
                         </h6>
 
                         <p class="text-muted mb-0">
-                            Đơn ứng tuyển từ các ứng viên sẽ xuất hiện ở đây khi họ nộp hồ sơ.
+                            Applications from candidates will appear here when they submit their profiles.
                         </p>
 
                     </div>

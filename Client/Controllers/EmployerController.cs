@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.WebUtilities;
+using BusinessObjects.Enums;
 
 namespace Client.Controllers;
 
@@ -98,11 +99,11 @@ public class EmployerController : BaseController
             var success = await PutAsync("api/employer/personal-info", dto);
             if (success)
             {
-                TempData["Success"] = "Cập nhật thông tin thành công!";
+                TempData["Success"] = "Profile updated successfully!";
                 return RedirectToAction("PersonalInfo", "Employer");
             }
 
-            TempData["Error"] = "Cập nhật thông tin thất bại!";
+            TempData["Error"] = "Failed to update profile!";
             return RedirectToAction("PersonalInfo", "Employer");
         }
         catch (Exception ex)
@@ -125,7 +126,7 @@ public class EmployerController : BaseController
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Khong the tai danh sach don ung tuyen: " + ex.Message;
+            TempData["Error"] = "Cannot load application list: " + ex.Message;
             return View(new List<EmployerApplicationDto>());
         }
     }
@@ -143,16 +144,16 @@ public class EmployerController : BaseController
 
             if (success)
             {
-                TempData["Success"] = status == "2" ? "Da duyet nhan ung vien thanh cong!" : "Da tu choi don ung tuyen.";
+                TempData["Success"] = status == "2" ? "Application approved successfully!" : "Application rejected.";
             }
             else
             {
-                TempData["Error"] = "Cap nhat trang thai don that bai.";
+                TempData["Error"] = "Failed to update application status.";
             }
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Co loi xay ra: " + ex.Message;
+            TempData["Error"] = "An error occurred: " + ex.Message;
         }
         return RedirectToAction("Applications");
     }
@@ -164,11 +165,11 @@ public class EmployerController : BaseController
         try
         {
             var success = await PostAsync<object, object>($"api/employer/applications/{id}/complete", new { });
-            TempData["Success"] = "Xac nhan hoan thanh job va thanh toan thanh cong!";
+            TempData["Success"] = "Job completion and payment confirmed successfully!";
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Thanh toan that bai: " + ex.Message;
+            TempData["Error"] = "Payment failed: " + ex.Message;
         }
         return RedirectToAction("Applications");
     }
@@ -183,7 +184,8 @@ public class EmployerController : BaseController
             {
                 Deadline = DateTime.Today.AddDays(7),
                 Categories = await GetAsync<List<CategoryDto>>("api/categories"),
-                Skills = await GetAsync<List<SkillDto>>("api/skills/all")
+                Skills = await GetAsync<List<SkillDto>>("api/skills/all"),
+                ApplicationsCount = 0
             };
 
             return View("JobForm", vm);
@@ -197,7 +199,7 @@ public class EmployerController : BaseController
 
     [HttpPost("jobs/create")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> CreateJob(CreateJobViewModel model)
+    public async Task<IActionResult> CreateJob(CreateJobViewModel model, string submitAction)
     {
         if (!ModelState.IsValid)
         {
@@ -214,7 +216,7 @@ public class EmployerController : BaseController
                 var validImages = model.AttachedImages.Where(img => img.Length > 0).ToList();
                 if (validImages.Count > 3)
                 {
-                    ModelState.AddModelError(string.Empty, "Ban chi duoc dinh kem toi da 3 anh!");
+                    ModelState.AddModelError(string.Empty, "You can only attach up to 3 images!");
                     model.Categories = await GetAsync<List<CategoryDto>>("api/categories");
                     model.Skills = await GetAsync<List<SkillDto>>("api/skills/all");
                     return View("JobForm", model);
@@ -279,11 +281,14 @@ public class EmployerController : BaseController
                 NewCategoryName = newCategoryName,
                 Deadline = model.Deadline,
                 Skills = skills,
-                NewSkills = newSkills
+                NewSkills = newSkills,
+                IsDraft = submitAction == "draft"
             };
 
             await PostAsync<CreateJobDto, JobDto>("api/jobs", dto);
-            TempData["Success"] = "Dang tin tuyen dung thanh cong!";
+            TempData["Success"] = submitAction == "draft"
+                ? "Draft saved successfully."
+                : "Job posted successfully!";
             return RedirectToAction(nameof(MyJobs));
         }
         catch (Exception ex)
@@ -413,6 +418,7 @@ public class EmployerController : BaseController
                 Budget = job.Budget,
                 Deadline = job.Deadline,
                 CategoryId = job.CategoryId.ToString(),
+                ApplicationsCount = job.ApplicationsCount,
 
                 SkillIds = job.Skills != null
                     ? skills.Where(s => job.Skills.Contains(s.Name)).Select(s => s.Id.ToString()).ToList()
@@ -424,6 +430,7 @@ public class EmployerController : BaseController
 
             ViewBag.IsEdit = true;
             ViewBag.JobId = id;
+            ViewBag.IsDraft = job.Status == JobStatus.DRAFT;
 
             return View("JobForm", model);
         }
@@ -436,7 +443,7 @@ public class EmployerController : BaseController
 
     [HttpPost("job/edit/{id}")]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> EditJob(int id, CreateJobViewModel model)
+    public async Task<IActionResult> EditJob(int id, CreateJobViewModel model, string submitAction)
     {
         try
         {
@@ -445,7 +452,7 @@ public class EmployerController : BaseController
                 var validImages = model.AttachedImages.Where(img => img.Length > 0).ToList();
                 if (validImages.Count > 3)
                 {
-                    ModelState.AddModelError(string.Empty, "Ban chi duoc dinh kem toi da 3 anh!");
+                    ModelState.AddModelError(string.Empty, "You can only attach up to 3 images!");
                     model.Categories = await GetAsync<List<CategoryDto>>("api/categories");
                     model.Skills = await GetAsync<List<SkillDto>>("api/skills/all");
                     ViewBag.IsEdit = true;
@@ -512,12 +519,15 @@ public class EmployerController : BaseController
                 NewCategoryName = newCategoryName,
                 Deadline = model.Deadline,
                 Skills = skills,
-                NewSkills = newSkills
+                NewSkills = newSkills,
+                Publish = submitAction == "publish"
             };
 
             await PutAsync($"api/jobs/{id}", dto);
 
-            TempData["Success"] = "Cập nhật dự án thành công!";
+            TempData["Success"] = submitAction == "publish"
+                ? "Job posted successfully!"
+                : "Project updated successfully!";
 
             return RedirectToAction("JobDetails", new { id });
         }
@@ -558,11 +568,11 @@ public class EmployerController : BaseController
 
             if (success)
             {
-                TempData["Success"] = "Đổi mật khẩu thành công!";
+                TempData["Success"] = "Change password successful!";
                 return RedirectToAction("ChangePassword");
             }
 
-            TempData["Error"] = "Đổi mật khẩu thất bại!";
+            TempData["Error"] = "Change password failed!";
             return RedirectToAction("ChangePassword");
         }
         catch (Exception e)
@@ -645,7 +655,7 @@ public class EmployerController : BaseController
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Khong the tai ho so ung vien: " + ex.Message;
+            TempData["Error"] = "Cannot load freelancer profile: " + ex.Message;
             return RedirectToAction("Applications");
         }
     }
@@ -656,11 +666,11 @@ public class EmployerController : BaseController
         try
         {
             var success = await PostAsync<CreateReviewDto, object>("api/reviews", dto);
-            TempData["Success"] = "Danh gia ung vien thanh cong!";
+            TempData["Success"] = "Review submitted successfully!";
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Dang danh gia that bai: " + ex.Message;
+            TempData["Error"] = "Failed to submit review: " + ex.Message;
         }
         return RedirectToAction("Applications");
     }
@@ -710,16 +720,16 @@ public class EmployerController : BaseController
             var result = await PostAsync<CreateReportDto, ApiResult<bool>>("api/employer/report", dto);
             if (result != null && result.Success)
             {
-                TempData["Success"] = result.Message ?? "Gửi báo cáo vi phạm thành công! Ban quản trị sẽ sớm xem xét.";
+                TempData["Success"] = result.Message ?? "Report submitted successfully! The administration will review it soon.";
             }
             else
             {
-                TempData["Error"] = result?.Message ?? "Gửi báo cáo vi phạm thất bại.";
+                TempData["Error"] = result?.Message ?? "Failed to submit report.";
             }
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Lỗi khi gửi báo cáo: " + ParseErrorMessage(ex.Message);
+            TempData["Error"] = "An error occurred while submitting the report: " + ParseErrorMessage(ex.Message);
         }
 
         var referer = Request.Headers["Referer"].ToString();

@@ -21,7 +21,7 @@ namespace API.Helpers
 
             string raw = string.Join("&", parts);
 
-            Console.WriteLine("Raw string for signature: " + raw);   // Quan trong de debug
+            Console.WriteLine("Raw string for signature: " + raw); 
 
             using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(checksumKey));
             byte[] hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(raw));
@@ -56,7 +56,7 @@ namespace API.Helpers
                 return je.ValueKind switch
                 {
                     JsonValueKind.String => je.GetString() ?? "",
-                    JsonValueKind.Number => je.GetRawText(),           // Giu nguyen so khong co dau "
+                    JsonValueKind.Number => je.GetRawText(),           
                     JsonValueKind.True => "true",
                     JsonValueKind.False => "false",
                     JsonValueKind.Null => "",
@@ -74,7 +74,7 @@ namespace API.Helpers
             var dict = new SortedDictionary<string, string>();
             foreach (var prop in obj.EnumerateObject())
             {
-                dict[prop.Name] = NormalizeValue(prop.Value);   // De quy
+                dict[prop.Name] = NormalizeValue(prop.Value);  
             }
 
             return JsonSerializer.Serialize(dict, new JsonSerializerOptions

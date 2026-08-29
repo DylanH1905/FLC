@@ -184,6 +184,13 @@ namespace API.Controllers
                 return NotFound(new { message = "Job not found" });
             }
 
+            if (job.Status == JobStatus.DRAFT &&
+                _user.Role.ToLower() != "admin" &&
+                _user.UserId != job.EmployerProfile.AccountId)
+            {
+                return NotFound(new { message = "Job not found" });
+            }
+
             if (job.EmployerProfile?.Account != null && !job.EmployerProfile.Account.IsActive)
             {
                 var currentRole = _user?.Role?.ToLower();
@@ -299,14 +306,13 @@ namespace API.Controllers
                 return BadRequest("Deadline must be in the future.");
             }
 
-            // Check wallet balance for Job Posting Fee
             var feeSettings = HttpContext.RequestServices
                 .GetRequiredService<Microsoft.Extensions.Options.IOptions<BusinessObjects.Common.ServiceFeeSettings>>().Value;
 
             var wallet = await _context.Wallets
                 .FirstOrDefaultAsync(w => w.UserId == userId);
 
-            if (wallet == null || wallet.Balance < feeSettings.JobPostingFee)
+            if (!dto.IsDraft && (wallet == null || wallet.Balance < feeSettings.JobPostingFee))
             {
                 return BadRequest(new { message = $"So du vi khong du de dang tin. Can it nhat {feeSettings.JobPostingFee:N0} VND." });
             }
@@ -319,7 +325,7 @@ namespace API.Controllers
                 Budget = dto.Budget,
                 CategoryId = resolvedCategoryId,
                 Deadline = dto.Deadline,
-                Status = JobStatus.ACTIVE,
+                Status = dto.IsDraft ? JobStatus.DRAFT : JobStatus.ACTIVE,
                 EmployerProfileId = employerProfile.Id,
                 CreatedAt = DateTime.Now
             };
@@ -331,21 +337,23 @@ namespace API.Controllers
                 _context.Jobs.Add(job);
                 await _context.SaveChangesAsync(); // Saves job and generates its Id
 
-                // Deduct job posting fee
-                wallet.Balance -= feeSettings.JobPostingFee;
-                wallet.UpdatedAt = DateTime.Now;
-
-                _context.Transactions.Add(new Transaction
+                if (!dto.IsDraft)
                 {
-                    WalletId = wallet.Id,
-                    JobId = job.Id,
-                    Type = TransactionType.JOB_POSTING_FEE,
-                    Amount = -feeSettings.JobPostingFee,
-                    BalanceAfter = wallet.Balance,
-                    Description = $"Phi dang tin: {job.Title}"
-                });
+                    wallet!.Balance -= feeSettings.JobPostingFee;
+                    wallet.UpdatedAt = DateTime.Now;
 
-                await _context.SaveChangesAsync();
+                    _context.Transactions.Add(new Transaction
+                    {
+                        WalletId = wallet.Id,
+                        JobId = job.Id,
+                        Type = TransactionType.JOB_POSTING_FEE,
+                        Amount = -feeSettings.JobPostingFee,
+                        BalanceAfter = wallet.Balance,
+                        Description = $"Phi dang tin: {job.Title}"
+                    });
+
+                    await _context.SaveChangesAsync();
+                }
 
                 // Combine and resolve existing + new skills
                 var allSkillIds = new HashSet<int>();
@@ -450,7 +458,7 @@ namespace API.Controllers
 
             if (job.Status == JobStatus.IN_PROGRESS || job.Status == JobStatus.COMPLETED)
             {
-                return BadRequest(new { message = "Khong the chinh sua du an dang thuc hien hoac da hoan thanh." });
+                return BadRequest(new { message = "Cannot modify a job that is in progress or completed." });
             }
 
             if (dto.Budget <= 0)
@@ -495,7 +503,7 @@ namespace API.Controllers
             }
             else
             {
-                return BadRequest(new { message = "Vui long chon hoac nhap Nganh nghe (Category)" });
+                return BadRequest(new { message = "Please select or enter a Category" });
             }
 
             // Update Job fields
@@ -504,6 +512,34 @@ namespace API.Controllers
             job.Budget = dto.Budget;
             job.CategoryId = resolvedCategoryId;
             job.Deadline = dto.Deadline;
+
+            if (dto.Publish && job.Status == JobStatus.DRAFT)
+            {
+                var feeSettings = HttpContext.RequestServices
+                    .GetRequiredService<Microsoft.Extensions.Options.IOptions<BusinessObjects.Common.ServiceFeeSettings>>().Value;
+
+                var wallet = await _context.Wallets
+                    .FirstOrDefaultAsync(w => w.UserId == userId);
+
+                if (wallet == null || wallet.Balance < feeSettings.JobPostingFee)
+                {
+                    return BadRequest(new { message = $"Your wallet balance is insufficient for posting the job. You need at least {feeSettings.JobPostingFee:N0} VND." });
+                }
+
+                wallet.Balance -= feeSettings.JobPostingFee;
+                wallet.UpdatedAt = DateTime.Now;
+                job.Status = JobStatus.ACTIVE;
+
+                _context.Transactions.Add(new Transaction
+                {
+                    WalletId = wallet.Id,
+                    JobId = job.Id,
+                    Type = TransactionType.JOB_POSTING_FEE,
+                    Amount = -feeSettings.JobPostingFee,
+                    BalanceAfter = wallet.Balance,
+                    Description = $"Job posting fee: {job.Title}"
+                });
+            }
 
             // Combine and resolve existing + new skills
             var allTargetSkillIds = new HashSet<int>();
@@ -605,7 +641,7 @@ namespace API.Controllers
 
             if (hasActiveApps)
             {
-                return BadRequest(new { message = "Khong the xoa du an dang thuc hien hoac da hoan thanh." });
+                return BadRequest(new { message = "Cannot delete a job that is in progress or completed." });
             }
 
             // Perform Soft Delete
@@ -664,7 +700,7 @@ namespace API.Controllers
                 _context.Notifications.Add(new Notification
                 {
                     AccountId = app.FreelancerProfile.AccountId,
-                    Content = $"Du an \"{job.Title}\" da dong. Don ung tuyen cua ban da bi tu choi."
+                    Content = $"The job \"{job.Title}\" has been closed. Your application has been rejected."
                 });
             }
 

@@ -198,16 +198,14 @@ public class EmployerController : BaseController
         return Ok(applications);
     }
 
-    // PUT: api/employer/applications/{id}/status
     [HttpPut("applications/{id}/status")]
     public async Task<IActionResult> UpdateApplicationStatus(int id, [FromQuery] ApplicationStatus status)
     {
         var userId = _user.UserId;
 
-        // Kiem tra trang thai Duyet (ACCEPTED hoac REJECTED)
         if (status != ApplicationStatus.ACCEPTED && status != ApplicationStatus.REJECTED)
         {
-            return BadRequest(new { message = "Trang thai duyet khong hop le." });
+            return BadRequest(new { message = "Invalid application status." });
         }
 
         // Tim Application va Employer
@@ -217,13 +215,13 @@ public class EmployerController : BaseController
             .FirstOrDefaultAsync(a => a.Id == id);
 
         if (application == null)
-            return NotFound(new { message = "Don ung tuyen khong ton tai." });
+            return NotFound(new { message = "The application does not exist." });
 
         // Xac thuc Job co phai cua Employer dang login khong
         var employer = await _context.EmployerProfiles.FirstOrDefaultAsync(e => e.AccountId == userId);
         if (employer == null || application.Job.EmployerProfileId != employer.Id)
         {
-            return StatusCode(StatusCodes.Status403Forbidden, new { message = "Ban khong co quyen duyet don nay." });
+            return StatusCode(StatusCodes.Status403Forbidden, new { message = "You do not have permission to approve this application." });
         }
 
         // Update trang thai
@@ -236,7 +234,7 @@ public class EmployerController : BaseController
             _context.Notifications.Add(new Notification
             {
                 AccountId = application.FreelancerProfile.AccountId,
-                Content = $"Don ung tuyen cua ban cho du an \"{application.Job.Title}\" da duoc chap nhan!"
+                Content = $"Your application for the job \"{application.Job.Title}\" has been accepted!"
             });
 
             // Reject other pending applications for this job
@@ -253,7 +251,7 @@ public class EmployerController : BaseController
                 _context.Notifications.Add(new Notification
                 {
                     AccountId = other.FreelancerProfile.AccountId,
-                    Content = $"Don ung tuyen cua ban cho du an \"{application.Job.Title}\" da bi tu choi."
+                    Content = $"Your application for the job \"{application.Job.Title}\" has been rejected."
                 });
             }
         }
@@ -263,7 +261,7 @@ public class EmployerController : BaseController
             _context.Notifications.Add(new Notification
             {
                 AccountId = application.FreelancerProfile.AccountId,
-                Content = $"Don ung tuyen cua ban cho du an \"{application.Job.Title}\" da bi tu choi."
+                Content = $"Your application for the job \"{application.Job.Title}\" has been rejected."
             });
         }
 
@@ -272,7 +270,7 @@ public class EmployerController : BaseController
 
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = $"Da cap nhat trang thai don ung tuyen thanh: {application.Status}" });
+        return Ok(new { message = $"The application status has been updated to: {application.Status}" });
     }
 
 
@@ -397,7 +395,7 @@ public class EmployerController : BaseController
         var employerWallet = await _context.Wallets
             .FirstOrDefaultAsync(w => w.UserId == userId);
         if (employerWallet == null || employerWallet.Balance < budget)
-            return BadRequest($"So du vi khong du. Can {budget:N0} VND");
+            return BadRequest($"Insufficient wallet balance. Required: {budget:N0} VND");
 
         // Check freelancer wallet
         var freelancerWallet = await _context.Wallets
@@ -417,7 +415,7 @@ public class EmployerController : BaseController
                 Type = TransactionType.JOB_PAYMENT,
                 Amount = -budget,
                 BalanceAfter = employerWallet.Balance,
-                Description = $"Thanh toan Job: {application.Job.Title}"
+                Description = $"Payment for Job: {application.Job.Title}"
             });
 
             freelancerWallet.Balance += freelancerReceives;
@@ -439,7 +437,7 @@ public class EmployerController : BaseController
                 Type = TransactionType.COMMISSION_FEE,
                 Amount = -commission,
                 BalanceAfter = freelancerWallet.Balance,
-                Description = $"Phi hoa hong {feeSettings.CommissionPercent}%: {application.Job.Title}"
+                Description = $"Commission fee {feeSettings.CommissionPercent}%: {application.Job.Title}"
             });
 
             application.Status = ApplicationStatus.COMPLETED;
@@ -448,7 +446,7 @@ public class EmployerController : BaseController
             _context.Notifications.Add(new Notification
             {
                 AccountId = application.FreelancerProfile.AccountId,
-                Content = $"Job \"{application.Job.Title}\" da hoan thanh! Ban nhan duoc +{freelancerReceives:N0} VND (sau phi {feeSettings.CommissionPercent}%)."
+                Content = $"Job \"{application.Job.Title}\" has been completed! You received +{freelancerReceives:N0} VND (after {feeSettings.CommissionPercent}% fee)."
             });
 
             await _context.SaveChangesAsync();
@@ -502,6 +500,6 @@ public class EmployerController : BaseController
         _context.Reports.Add(report);
         await _context.SaveChangesAsync();
 
-        return Ok(new { message = "Báo cáo vi phạm đã được gửi thành công. Ban quản trị sẽ sớm xem xét." });
+        return Ok(new { message = "The report has been successfully submitted. The administration will review it shortly." });
     }
 }

@@ -15,7 +15,6 @@ namespace Client.Controllers
         {
             try
             {
-                // Fetch 6 latest ACTIVE jobs for the homepage (no auth required)
                 var result = await GetAsync<JobPaginateResult>(
                     "/api/jobs?Page=1&PageSize=6&Status=ACTIVE");
                 ViewBag.LatestJobs = result?.Items ?? new List<HomeJobDto>();
@@ -96,7 +95,6 @@ namespace Client.Controllers
         }
     }
 
-    // Lightweight DTOs for deserializing the API response on the client side
     public class HomeJobDto
     {
         public int Id { get; set; }

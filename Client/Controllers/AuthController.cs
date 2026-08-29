@@ -67,7 +67,7 @@ namespace Client.Controllers
                     new CookieOptions
                     {
                         HttpOnly = true,
-                        Secure = true,
+                        Secure = Request.IsHttps,
                         SameSite = SameSiteMode.Lax,
                         Expires = result.ExpiresAt
                     });
@@ -120,7 +120,7 @@ namespace Client.Controllers
 
             if (model.Password != model.ConfirmPassword)
             {
-                ViewBag.Error = "Mat khau xac nhan khong khop.";
+                ViewBag.Error = "Password confirmation does not match.";
                 return View(model);
             }
 
@@ -133,11 +133,11 @@ namespace Client.Controllers
 
                 if (result == null)
                 {
-                    ViewBag.Error = "Dang ky khong thanh cong. Vui long thu lai!";
+                    ViewBag.Error = "Registration failed. Please try again.";
                     return View(model);
                 }
 
-                TempData["Success"] = "Dang ky tai khoan thanh cong! Hay dang nhap de tiep tuc!";
+                TempData["Success"] = "Registration successful! Please log in.";
                 return RedirectToAction("Login");
             }
             catch (Exception ex)
@@ -180,14 +180,12 @@ namespace Client.Controllers
         // FORGOT PASSWORD
         // ==========================================
 
-        // 1. GET: Hien thi trang nhap Email quen mat khau
         [HttpGet("forgot-password")]
         public IActionResult ForgotPassword()
         {
             return View();
         }
 
-        // 2. POST: Gui email len API
         [HttpPost("forgot-password")]
         public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model)
         {
@@ -196,19 +194,16 @@ namespace Client.Controllers
 
             try
             {
-                // Su dung ham PostAsync co san cua BaseController de goi sang API
-                // "api/auth/forgot-password" la endpoint tuong ung ben phia du an API
                 var result = await PostAsync<ForgotPasswordViewModel, object>(
                     "api/auth/forgot-password",
                     model
                 );
 
-                TempData["SuccessMessage"] = "Neu email ton tai, he thong da gui ma OTP dat lai mat khau.";
+                TempData["SuccessMessage"] = "If the email exists, the system has sent an OTP to reset the password.";
                 return RedirectToAction("ResetPassword", new { email = model.Email });
             }
             catch (Exception ex)
             {
-                // Neu API tra ve BadRequest hoac loi, no se nhay vao day
                 ModelState.AddModelError("", ex.Message ?? "Co loi xay ra tu he thong. Vui long thu lai.");
                 return View(model);
             }
@@ -218,8 +213,6 @@ namespace Client.Controllers
         // RESET PASSWORD
         // ==========================================
 
-        // 3. GET: Hien thi trang nhap mat khau moi
-        // Duong dan thuc te se co dang: /auth/reset-password?email=abc@gmail.com&token=xyz
         [HttpGet("reset-password")]
         public IActionResult ResetPassword([FromQuery] string email, [FromQuery] string? token)
         {
@@ -232,7 +225,6 @@ namespace Client.Controllers
             return View(model);
         }
 
-        // 4. POST: Gui mat khau moi len API de cap nhat du lieu
         [HttpPost("reset-password")]
         public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
         {
@@ -241,20 +233,17 @@ namespace Client.Controllers
 
             try
             {
-                // Goi sang endpoint reset-password cua API bang ham ke thua tu BaseController
                 var result = await PostAsync<ResetPasswordViewModel, object>(
                     "api/auth/reset-password",
                     model
                 );
 
-                // Chuyen huong ve trang Login kem thong bao thanh cong hien thi cho nguoi dung
-                TempData["SuccessMessage"] = "Dat lai mat khau thanh cong! Vui long dang nhap bang mat khau moi.";
+                TempData["SuccessMessage"] = "Password reset successful! Please log in with your new password.";
                 return RedirectToAction("Login");
             }
             catch (Exception ex)
             {
-                // Hien thi loi chi tiet tu API tra ve (vi du: "Ma xac thuc da het han")
-                ModelState.AddModelError("", ex.Message ?? "Ma xac thuc khong hop le hoac da het han.");
+                ModelState.AddModelError("", ex.Message ?? "The verification code is invalid or has expired.");
                 return View(model);
             }
         }
@@ -265,7 +254,6 @@ namespace Client.Controllers
         {
             try
             {
-                // Call API endpoint to send email from server-side
                 var result = await PostAsync<object, object>(
                     "api/auth/test-email",
                     new { }

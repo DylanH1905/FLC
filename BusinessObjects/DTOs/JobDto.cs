@@ -49,6 +49,7 @@ namespace BusinessObjects.DTOs
 
         public List<int> Skills { get; set; } = new();
         public List<string> NewSkills { get; set; } = new();
+        public bool IsDraft { get; set; }
     }
 
     public class UpdateJobDto
@@ -70,6 +71,7 @@ namespace BusinessObjects.DTOs
 
         public List<int> Skills { get; set; } = new();
         public List<string> NewSkills { get; set; } = new();
+        public bool Publish { get; set; }
     }
 
     public class FilterJobDto
