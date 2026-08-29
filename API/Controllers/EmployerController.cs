@@ -432,6 +432,8 @@ public class EmployerController : BaseController
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
         {
+            var paymentReference = $"JOB-{application.JobId}-{DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()}";
+
             employerWallet.Balance -= budget;
             employerWallet.UpdatedAt = DateTime.Now;
             _context.Transactions.Add(new Transaction
@@ -439,6 +441,7 @@ public class EmployerController : BaseController
                 WalletId = employerWallet.Id,
                 JobId = application.JobId,
                 Type = TransactionType.JOB_PAYMENT,
+                TransactionCode = $"{paymentReference}-PAYMENT",
                 Amount = -budget,
                 BalanceAfter = employerWallet.Balance,
                 Description = $"Payment for Job: {application.Job.Title}"
@@ -451,6 +454,7 @@ public class EmployerController : BaseController
                 WalletId = freelancerWallet.Id,
                 JobId = application.JobId,
                 Type = TransactionType.JOB_EARNING,
+                TransactionCode = $"{paymentReference}-EARNING",
                 Amount = freelancerReceives,
                 BalanceAfter = freelancerWallet.Balance,
                 Description = application.Job.Title
@@ -463,6 +467,7 @@ public class EmployerController : BaseController
                 WalletId = freelancerWallet.Id,
                 JobId = application.JobId,
                 Type = TransactionType.COMMISSION_FEE,
+                TransactionCode = $"{paymentReference}-COMMISSION",
                 Amount = -commission,
                 BalanceAfter = freelancerWallet.Balance,
                 Description = $"Commission fee {feeSettings.CommissionPercent}%: {application.Job.Title}"
