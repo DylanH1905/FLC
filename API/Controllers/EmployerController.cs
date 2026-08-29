@@ -391,17 +391,43 @@ public class EmployerController : BaseController
         var commission = budget * feeSettings.CommissionPercent / 100;
         var freelancerReceives = budget - commission;
 
-        // Check employer wallet
         var employerWallet = await _context.Wallets
             .FirstOrDefaultAsync(w => w.UserId == userId);
-        if (employerWallet == null || employerWallet.Balance < budget)
-            return BadRequest($"Insufficient wallet balance. Required: {budget:N0} VND");
 
-        // Check freelancer wallet
+        if (employerWallet == null)
+        {
+            employerWallet = new Wallet
+            {
+                UserId = userId,
+                Balance = 0,
+                UpdatedAt = DateTime.Now
+            };
+            _context.Wallets.Add(employerWallet);
+            await _context.SaveChangesAsync();
+        }
+
+        if (employerWallet.Balance < budget)
+        {
+            return BadRequest(new
+            {
+                message = $"Employer wallet balance is insufficient to complete this job. Required: {budget:N0} VND. Please top up your wallet first."
+            });
+        }
+
         var freelancerWallet = await _context.Wallets
             .FirstOrDefaultAsync(w => w.UserId == application.FreelancerProfile.AccountId);
+
         if (freelancerWallet == null)
-            return BadRequest("Freelancer wallet not found");
+        {
+            freelancerWallet = new Wallet
+            {
+                UserId = application.FreelancerProfile.AccountId,
+                Balance = 0,
+                UpdatedAt = DateTime.Now
+            };
+            _context.Wallets.Add(freelancerWallet);
+            await _context.SaveChangesAsync();
+        }
 
         using var transaction = await _context.Database.BeginTransactionAsync();
         try
@@ -430,6 +456,8 @@ public class EmployerController : BaseController
                 Description = application.Job.Title
             });
 
+            freelancerWallet.Balance -= commission;
+            freelancerWallet.UpdatedAt = DateTime.Now;
             _context.Transactions.Add(new Transaction
             {
                 WalletId = freelancerWallet.Id,
