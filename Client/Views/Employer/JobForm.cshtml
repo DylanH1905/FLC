@@ -138,15 +138,27 @@
 
         <div class="d-flex justify-content-between align-items-center mt-4">
 
-            <a asp-action="MyJobs" class="btn btn-outline-secondary px-4 py-2" style="border-radius: 10px;">
-                <i class="bi bi-person-lines-fill me-2 text-primary"></i>Applicants (@Model.ApplicationsCount)
-            </a>
+            <div class="d-flex align-items-center gap-2">
+                <a asp-action="MyJobs" class="btn btn-outline-secondary px-4 py-2" style="border-radius: 10px;">
+                    <i class="bi bi-person-lines-fill me-2 text-primary"></i>Applicants (@Model.ApplicationsCount)
+                </a>
+
+                @if (ViewBag.IsEdit == true)
+                {
+                    <a asp-action="DuplicateJob" asp-route-id="@ViewBag.JobId" class="btn btn-outline-info px-4 py-2" style="border-radius: 10px;">
+                        <i class="bi bi-files-alt me-2"></i>Duplicate
+                    </a>
+                }
+            </div>
 
             @if (ViewBag.IsEdit == true && ViewBag.IsDraft == true)
             {
                 <div class="d-flex gap-2">
-                    <button type="submit" name="submitAction" value="save" class="btn btn-outline-primary px-4 py-2" style="border-radius: 10px;">
-                        <i class="bi bi-save me-2"></i>Save Changes
+                    <button type="submit" name="submitAction" value="draft" class="btn btn-outline-primary px-4 py-2" style="border-radius: 10px;">
+                        <i class="bi bi-save me-2"></i>Save Draft
+                    </button>
+                    <button type="submit" name="submitAction" value="save" class="btn btn-outline-secondary px-4 py-2" style="border-radius: 10px;">
+                        <i class="bi bi-pencil-square me-2"></i>Save Changes
                     </button>
                     <button type="submit" name="submitAction" value="publish" class="btn btn-primary px-4 py-2" style="border-radius: 10px;">
                         <i class="bi bi-send-fill me-2"></i>Publish

@@ -15,11 +15,11 @@
         <div class="fl-settings-content">
             <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
                 <div>
-                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase me-2 text-primary"></i>My Projects</h4>
-                    <p class="text-muted mb-0 small">Manage and track the projects you have posted</p>
+                    <h4 class="fw-bold text-dark mb-1"><i class="bi bi-briefcase me-2 text-primary"></i>My Jobs</h4>
+                    <p class="text-muted mb-0 small">Manage and track the jobs you have posted</p>
                 </div>
                 <a asp-action="CreateJob" class="btn btn-primary rounded-pill px-3 shadow-none">
-                    <i class="bi bi-plus-lg me-1"></i>Đăng việc mới
+                    <i class="bi bi-plus-lg me-1"></i>Post New Job
                 </a>
             </div>
 
@@ -34,7 +34,7 @@
                         </div>
                         <div class="col-md-2">
                             <select asp-for="Filter.Status" class="form-select form-select-sm rounded-3">
-                                <option value="">Tất cả trạng thái</option>
+                                <option value="">All Statuses</option>
                                 @foreach (JobStatus status in Enum.GetValues(typeof(JobStatus)))
                                 {
                                     <option value="@status">@status</option>
@@ -43,14 +43,14 @@
                         </div>
                         <div class="col-md-2">
                             <select asp-for="Filter.SkillIds" asp-items="ViewBag.Skills" class="form-select form-select-sm js-select-skills" multiple="true">
-                                <option value="">Tất cả kỹ năng</option>
+                                <option value="">All Skills</option>
                             </select>
                         </div>
                         <div class="col-md-2">
-                            <input asp-for="Filter.MinBudget" type="number" class="form-control form-control-sm rounded-3" placeholder="Ngân sách tối thiểu" />
+                            <input asp-for="Filter.MinBudget" type="number" class="form-control form-control-sm rounded-3" placeholder="Minimum Budget" />
                         </div>
                         <div class="col-md-2">
-                            <input asp-for="Filter.MaxBudget" type="number" class="form-control form-control-sm rounded-3" placeholder="Ngân sách tối đa" />
+                            <input asp-for="Filter.MaxBudget" type="number" class="form-control form-control-sm rounded-3" placeholder="Maximum Budget" />
                         </div>
                         <div class="col-md-2">
                             <input asp-for="Filter.CreatedFrom" type="date" class="form-control form-control-sm rounded-3" />
@@ -60,9 +60,9 @@
                         </div>
                         <div class="col-md-6 d-flex align-items-center gap-2">
                             <button type="submit" class="btn btn-sm btn-primary rounded-pill px-4">
-                                <i class="bi bi-search me-1"></i> Lọc
+                                <i class="bi bi-search me-1"></i> Filter
                             </button>
-                            <a href="/employer/jobs" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Xóa lọc</a>
+                            <a href="/employer/jobs" class="btn btn-sm btn-outline-secondary rounded-pill px-3">Clear Filter</a>
                         </div>
                     </div>
                 </form>
@@ -72,8 +72,8 @@
             {
                 <div class="text-center py-5 text-muted bg-white rounded-4 border-0 shadow-sm">
                     <i class="bi bi-inbox fs-1 d-block mb-2 opacity-50"></i>
-                    <h5 class="fw-bold mb-1">No projects found</h5>
-                    <p class="small text-muted mb-3">Start by posting your first project.</p>
+                    <h5 class="fw-bold mb-1">No jobs found</h5>
+                    <p class="small text-muted mb-3">Start by posting your first job.</p>
                     <a asp-action="CreateJob" class="btn btn-primary btn-sm rounded-pill px-4">
                         <i class="bi bi-plus-lg me-1"></i>Post New Job
                     </a>
@@ -136,6 +136,12 @@
                                                         Title = "View Details",
                                                         Icon = "bi-eye",
                                                         Url = Url.Action("JobDetails", new { id = job.Id })
+                                                    },
+                                                    new() {
+                                                        Title = "Duplicate",
+                                                        Icon = "bi-files-alt",
+                                                        Url = Url.Action("DuplicateJob", new { id = job.Id }),
+                                                        CssClass = "text-info"
                                                     },
                                                     new() {
                                                         Title = "Edit",

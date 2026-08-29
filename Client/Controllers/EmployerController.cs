@@ -441,6 +441,48 @@ public class EmployerController : BaseController
         }
     }
 
+    [HttpGet("jobs/duplicate/{id}")]
+    public async Task<IActionResult> DuplicateJob(int id)
+    {
+        try
+        {
+            var job = await GetAsync<JobDto>($"api/jobs/{id}");
+            if (job == null)
+            {
+                return NotFound();
+            }
+
+            var categories = await GetAsync<List<CategoryDto>>("api/categories");
+            var skills = await GetAsync<List<SkillDto>>("api/skills/all");
+
+            var model = new CreateJobViewModel
+            {
+                Title = job.Title,
+                Description = job.Description,
+                Budget = job.Budget,
+                Deadline = job.Deadline,
+                CategoryId = job.CategoryId.ToString(),
+                ApplicationsCount = 0,
+                SkillIds = job.Skills != null
+                    ? skills.Where(s => job.Skills.Contains(s.Name)).Select(s => s.Id.ToString()).ToList()
+                    : new List<string>(),
+                Categories = categories,
+                Skills = skills
+            };
+
+            ViewBag.IsEdit = false;
+            ViewBag.IsDuplicate = true;
+            ViewBag.JobId = null;
+
+            return View("JobForm", model);
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction("MyJobs");
+        }
+    }
+
     [HttpPost("job/edit/{id}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> EditJob(int id, CreateJobViewModel model, string submitAction)
@@ -525,9 +567,12 @@ public class EmployerController : BaseController
 
             await PutAsync($"api/jobs/{id}", dto);
 
-            TempData["Success"] = submitAction == "publish"
-                ? "Job posted successfully!"
-                : "Project updated successfully!";
+            TempData["Success"] = submitAction switch
+            {
+                "publish" => "Job posted successfully!",
+                "draft" => "Draft saved successfully!",
+                _ => "Project updated successfully!"
+            };
 
             return RedirectToAction("JobDetails", new { id });
         }
