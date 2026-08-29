@@ -9,7 +9,7 @@
     
     decimal totalVolume = Model?.Items?.Sum(p => p.Amount) ?? 0;
     decimal totalPaidVolume = Model?.Items?.Where(p => p.Status.Equals("PAID", StringComparison.OrdinalIgnoreCase) || p.Status.Equals("SUCCESS", StringComparison.OrdinalIgnoreCase)).Sum(p => p.Amount) ?? 0;
-    decimal systemCommissionRevenue = totalPaidVolume * 0.10m; // 10% phí hoa hồng trung gian hệ thống
+    decimal systemCommissionRevenue = totalPaidVolume * 0.10m; 
 }
 
 <div class="container-fluid px-3 px-md-4 px-xl-5 py-4" style="font-family: 'Inter', sans-serif;">
@@ -32,14 +32,14 @@
         <div class="col-md-4">
             <div class="bg-white rounded-4 p-3 border shadow-2xs">
                 <small class="text-muted d-block mb-1">Total Number of Transactions</small>
-                <h4 class="fw-bold text-dark mb-0">@(Model?.TotalItems ?? 0) <span class="fs-6 text-muted font-monospace">lượt</span></h4>
+                <h4 class="fw-bold text-dark mb-0">@(Model?.TotalItems ?? 0) <span class="fs-6 text-muted font-monospace">records</span></h4>
             </div>
         </div>
         <div class="col-md-4">
             <div class="bg-white rounded-4 p-3 border shadow-2xs">
                 <div class="d-flex justify-content-between align-items-center mb-1">
                     <small class="text-muted">System Commission Revenue</small>
-                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small fw-normal" style="font-size: 0.75rem;">Phí 10%</span>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill small fw-normal" style="font-size: 0.75rem;">10% Fee</span>
                 </div>
                 <h4 class="fw-bold text-success mb-0">@systemCommissionRevenue.ToString("N0") <span class="fs-6 text-muted font-monospace">VNĐ</span></h4>
             </div>
@@ -51,7 +51,7 @@
             <div class="col-md-10">
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
-                    <input type="text" name="keyword" value="@keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Tìm kiếm theo mã giao dịch, tên công việc, nhà tuyển dụng hoặc freelancer..." />
+                    <input type="text" name="keyword" value="@keyword" class="form-control bg-light border-start-0 ps-0" placeholder="Search by transaction code, project name, employer, or freelancer..." />
                 </div>
             </div>
             <div class="col-md-2 d-flex gap-2">
@@ -117,10 +117,10 @@
                                     </span>
                                 </td>
                                 <td class="small text-muted">
-                                    <div>Tạo: @payment.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+                                    <div>Created: @payment.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
                                     @if (payment.PaidAt.HasValue)
                                     {
-                                        <div class="text-success">TT: @payment.PaidAt.Value.ToString("dd/MM/yyyy HH:mm")</div>
+                                        <div class="text-success">Paid: @payment.PaidAt.Value.ToString("dd/MM/yyyy HH:mm")</div>
                                     }
                                 </td>
                                 <td class="text-end pe-4">

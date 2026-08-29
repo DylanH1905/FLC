@@ -46,21 +46,21 @@ async function loadOverview(range) {
 
         hideSkeleton("users");
         $("#totalUsers").text(data.userStats.totalUsers);
-        $("#newUsers").text(`+${data.userStats.totalNewUsers} người dùng mới`);
+        $("#newUsers").text(`+${data.userStats.totalNewUsers} new users`);
 
         hideSkeleton("jobs");
         $("#totalJobs").text(data.jobStats.totalJobs);
-        $("#activeJobs").text(`${data.jobStats.activeJobs} việc đang mở`);
+        $("#activeJobs").text(`${data.jobStats.activeJobs} active jobs`);
 
         hideSkeleton("applications");
         $("#totalApplications").text(data.applicationStats.totalApplications);
-        $("#matchRate").text(`${data.applicationStats.matchRate}% tỷ lệ ứng tuyển`);
+        $("#matchRate").text(`${data.applicationStats.matchRate}% application rate`);
 
         hideSkeleton("revenue");
         const totalRevFormatted = data.revenueStats.totalRevenue.toLocaleString('vi-VN') + " đ";
         const rangeRevFormatted = data.revenueStats.revenueInRange.toLocaleString('vi-VN') + " đ";
         $("#totalRevenue").text(totalRevFormatted);
-        $("#monthlyRevenue").text(`${rangeRevFormatted} trong kỳ`);
+        $("#monthlyRevenue").text(`${rangeRevFormatted} in the period`);
     } catch (e) {
         console.error("Lỗi tải overview:", e);
     }
@@ -96,7 +96,7 @@ async function loadUserGrowthChart(range) {
                         fill: true
                     },
                     {
-                        label: 'Nhà tuyển dụng',
+                        label: 'Employer',
                         data: employers,
                         borderColor: '#ec4899',
                         backgroundColor: 'rgba(236, 72, 153, 0.1)',
@@ -149,13 +149,13 @@ async function loadJobGrowthChart(range) {
                 labels: labels,
                 datasets: [
                     {
-                        label: 'Việc làm',
+                        label: 'Jobs',
                         data: jobs,
                         backgroundColor: '#3b82f6',
                         borderRadius: 6
                     },
                     {
-                        label: 'Đơn ứng tuyển',
+                        label: 'Applications',
                         data: applications,
                         backgroundColor: '#10b981',
                         borderRadius: 6
@@ -192,14 +192,14 @@ async function loadRecentUsers() {
         let html = '';
 
         if (!data || data.length === 0) {
-            html = `<tr><td colspan="3" class="text-center text-muted py-4">Chưa có người dùng mới.</td></tr>`;
+            html = `<tr><td colspan="3" class="text-center text-muted py-4">No new users.</td></tr>`;
         } else {
             data.forEach(user => {
                 let roleName = user.role;
                 if (roleName === 'FREELANCER') roleName = 'Freelancer';
-                else if (roleName === 'EMPLOYER') roleName = 'Nhà tuyển dụng';
-                else if (roleName === 'ADMIN') roleName = 'Quản trị viên';
-                else if (roleName === 'FINANCE_MANAGER') roleName = 'Quản lý tài chính';
+                else if (roleName === 'EMPLOYER') roleName = 'Employer';
+                else if (roleName === 'ADMIN') roleName = 'Admin';
+                else if (roleName === 'FINANCE_MANAGER') roleName = 'Finance Manager';
 
                 html += `
                     <tr>
@@ -216,7 +216,7 @@ async function loadRecentUsers() {
         $("#recentUsersContent").html(html);
         hideSkeleton("recentUsers");
     } catch (e) {
-        console.error("Lỗi tải recent users:", e);
+        console.error("Error loading recent users:", e);
     }
 }
 
@@ -228,7 +228,7 @@ async function loadRecentJobs() {
         let html = '';
 
         if (!data || data.length === 0) {
-            html = `<tr><td colspan="3" class="text-center text-muted py-4">Chưa có công việc mới.</td></tr>`;
+            html = `<tr><td colspan="3" class="text-center text-muted py-4">No new jobs.</td></tr>`;
         } else {
             data.forEach(job => {
                 html += `
@@ -246,7 +246,7 @@ async function loadRecentJobs() {
         $("#recentJobsContent").html(html);
         hideSkeleton("recentJobs");
     } catch (e) {
-        console.error("Lỗi tải recent jobs:", e);
+        console.error("Error loading recent jobs:", e);
     }
 }
 
