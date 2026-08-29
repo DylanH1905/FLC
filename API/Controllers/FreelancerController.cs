@@ -318,9 +318,9 @@ namespace API.Controllers
                 .Include(j => j.JobSkills).ThenInclude(s => s.Skill)
                 .Include(j => j.Applications)
                 .Include(j => j.EmployerProfile).ThenInclude(e => e.Account)
-                .FirstOrDefaultAsync(j => j.Id == id && j.Status == JobStatus.ACTIVE && (j.EmployerProfile == null || j.EmployerProfile.Account == null || j.EmployerProfile.Account.IsActive));
+                .FirstOrDefaultAsync(j => j.Id == id && j.Status != JobStatus.DELETED);
 
-            if (job == null) return NotFound("The job does not exist or the employer's account has been deactivated.");
+            if (job == null) return NotFound("The job does not exist.");
 
             var employerPostedJobsCount = await _context.Jobs
                 .CountAsync(j => j.EmployerProfileId == job.EmployerProfileId && j.Status == JobStatus.ACTIVE);
@@ -438,6 +438,8 @@ namespace API.Controllers
             var query = _context.Applications
                 .Include(a => a.Job).ThenInclude(j => j.EmployerProfile)
                 .ThenInclude(e => e.Account)
+                .Include(a => a.JobSubmission)
+                .ThenInclude(s => s.Evidences)
                 .Where(a => a.FreelancerProfileId == profile.Id);
             if (status.HasValue)
             {
@@ -478,6 +480,94 @@ namespace API.Controllers
             _context.Applications.Update(application);
             await _context.SaveChangesAsync();
             return Ok(new { message = "Application cancelled successfully" });
+        }
+
+        [HttpPost("applications/{id}/submit-for-review")]
+        public async Task<IActionResult> SubmitForReview(int id, [FromForm] string summary, [FromForm] string? notes,
+            [FromForm] string? evidenceUrls, [FromForm] List<IFormFile>? evidenceFiles)
+        {
+            var userId = _user.UserId;
+            var profile = await _context.FreelancerProfiles
+                .Include(p => p.Account)
+                .FirstOrDefaultAsync(p => p.AccountId == userId);
+            if (profile == null) return BadRequest("Freelancer profile not found.");
+
+            var application = await _context.Applications
+                .Include(a => a.Job)
+                .Include(a => a.JobSubmission)
+                .ThenInclude(s => s.Evidences)
+                .FirstOrDefaultAsync(a => a.Id == id && a.FreelancerProfileId == profile.Id);
+
+            if (application == null) return NotFound("Application not found.");
+            if (application.Status != ApplicationStatus.IN_PROGRESS)
+                return BadRequest("Only in-progress jobs can be submitted for employer review.");
+            if (string.IsNullOrWhiteSpace(summary)) return BadRequest("Completion summary is required.");
+
+            var submission = application.JobSubmission;
+            if (submission == null)
+            {
+                submission = new JobSubmission { ApplicationId = application.Id };
+                _context.JobSubmissions.Add(submission);
+            }
+
+            submission.Summary = summary.Trim();
+            submission.Notes = notes?.Trim();
+            submission.EmployerFeedback = null;
+
+            foreach (var url in (evidenceUrls ?? string.Empty).Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
+                    (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+                    return BadRequest($"Invalid evidence URL: {url.Trim()}");
+
+                submission.Evidences.Add(new JobSubmissionEvidence { Title = uri.Host, Url = uri.ToString(), Type = "URL" });
+            }
+
+            if (evidenceFiles != null)
+            {
+                var uploadDirectory = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploads", "submissions");
+                Directory.CreateDirectory(uploadDirectory);
+                var allowedExtensions = new[] { ".pdf", ".doc", ".docx", ".zip", ".png", ".jpg", ".jpeg" };
+
+                foreach (var file in evidenceFiles.Where(f => f.Length > 0))
+                {
+                    var extension = Path.GetExtension(file.FileName).ToLowerInvariant();
+                    if (file.Length > 10 * 1024 * 1024 || !allowedExtensions.Contains(extension))
+                        return BadRequest("Evidence files must be PDF, DOC, DOCX, ZIP, PNG, JPG, or JPEG and no larger than 10 MB.");
+
+                    var storedName = $"{Guid.NewGuid()}{extension}";
+                    await using var stream = System.IO.File.Create(Path.Combine(uploadDirectory, storedName));
+                    await file.CopyToAsync(stream);
+                    submission.Evidences.Add(new JobSubmissionEvidence
+                    {
+                        Title = Path.GetFileName(file.FileName),
+                        Url = $"/uploads/submissions/{storedName}",
+                        Type = "FILE"
+                    });
+                }
+            }
+
+            if (!submission.Evidences.Any())
+                return BadRequest("Provide at least one evidence URL or file.");
+
+            application.Status = ApplicationStatus.WAITING_FOR_REVIEW;
+            submission.SubmittedAt = DateTime.Now;
+
+            var employer = await _context.EmployerProfiles
+                .FirstOrDefaultAsync(e => e.Id == application.Job.EmployerProfileId);
+            if (employer != null)
+            {
+                _context.Notifications.Add(new Notification
+                {
+                    AccountId = employer.AccountId,
+                    Content = $"Freelancer {profile.Account?.FullName ?? "A freelancer"} has submitted \"{application.Job.Title}\" for your review.",
+                    IsRead = false,
+                    CreatedAt = DateTime.Now
+                });
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { message = "Your work has been submitted for employer review." });
         }
 
         [HttpGet("dashboard")]
@@ -574,6 +664,8 @@ namespace API.Controllers
             var application = await _context.Applications
                 .Include(a => a.Job).ThenInclude(j => j.EmployerProfile)
                 .ThenInclude(e => e.Account)
+                .Include(a => a.JobSubmission)
+                .ThenInclude(s => s.Evidences)
                 .Where(a => a.FreelancerProfileId == profile.Id)
                 .ToListAsync();
 
@@ -605,6 +697,22 @@ namespace API.Controllers
                     JobStatus = a.Job?.Status ?? JobStatus.ACTIVE,
                     PaymentStatus = payment?.Status,
                     IsReviewed = isReviewed,
+                    Submission = a.JobSubmission == null ? null : new JobSubmissionDto
+                    {
+                        Id = a.JobSubmission.Id,
+                        ApplicationId = a.Id,
+                        Summary = a.JobSubmission.Summary,
+                        Notes = a.JobSubmission.Notes,
+                        EmployerFeedback = a.JobSubmission.EmployerFeedback,
+                        SubmittedAt = a.JobSubmission.SubmittedAt,
+                        Evidences = a.JobSubmission.Evidences.Select(e => new JobSubmissionEvidenceDto
+                        {
+                            Id = e.Id,
+                            Title = e.Title,
+                            Url = e.Url,
+                            Type = e.Type
+                        }).ToList()
+                    },
                 };
 
                 if (a.Status == ApplicationStatus.CANCELLED || a.Status == ApplicationStatus.REJECTED)
@@ -614,6 +722,10 @@ namespace API.Controllers
                 else if (a.Status == ApplicationStatus.IN_PROGRESS)
                 {
                     dto.ProgressStage = 1;
+                }
+                else if (a.Status == ApplicationStatus.WAITING_FOR_REVIEW)
+                {
+                    dto.ProgressStage = 2;
                 }
                 else if (a.Status == ApplicationStatus.COMPLETED)
                 {

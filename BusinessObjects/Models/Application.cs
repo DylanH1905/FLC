@@ -31,5 +31,7 @@ namespace BusinessObjects.Models
 
         [ForeignKey(nameof(FreelancerProfileId))]
         public FreelancerProfile FreelancerProfile { get; set; }
+
+        public JobSubmission? JobSubmission { get; set; }
     }
 }

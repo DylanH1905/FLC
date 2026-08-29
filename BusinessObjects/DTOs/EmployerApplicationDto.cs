@@ -13,5 +13,6 @@ namespace BusinessObjects.DTOs
         public string Status { get; set; } = null!; // Pending, Accepted, Rejected
         public DateTime AppliedAt { get; set; }
         public bool IsReviewed { get; set; }
+        public JobSubmissionDto? Submission { get; set; }
     }
 }

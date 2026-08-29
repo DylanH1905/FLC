@@ -21,6 +21,8 @@
                     <a href="/freelancer/applications" class="btn btn-sm @(currentStatus == null ? "btn-primary" : "btn-outline-primary")">All</a>
                     <a href="/freelancer/applications?status=@((int)ApplicationStatus.PENDING)" class="btn btn-sm @(currentStatus == ApplicationStatus.PENDING ? "btn-primary" : "btn-outline-primary")">Pending</a>
                     <a href="/freelancer/applications?status=@((int)ApplicationStatus.ACCEPTED)" class="btn btn-sm @(currentStatus == ApplicationStatus.ACCEPTED ? "btn-primary" : "btn-outline-primary")">Accepted</a>
+                    <a href="/freelancer/applications?status=@((int)ApplicationStatus.IN_PROGRESS)" class="btn btn-sm @(currentStatus == ApplicationStatus.IN_PROGRESS ? "btn-primary" : "btn-outline-primary")">In Progress</a>
+                    <a href="/freelancer/applications?status=@((int)ApplicationStatus.COMPLETED)" class="btn btn-sm @(currentStatus == ApplicationStatus.COMPLETED ? "btn-primary" : "btn-outline-primary")">Completed</a>
                     <a href="/freelancer/applications?status=@((int)ApplicationStatus.REJECTED)" class="btn btn-sm @(currentStatus == ApplicationStatus.REJECTED ? "btn-primary" : "btn-outline-primary")">Rejected</a>
                     <a href="/freelancer/applications?status=@((int)ApplicationStatus.CANCELLED)" class="btn btn-sm @(currentStatus == ApplicationStatus.CANCELLED ? "btn-primary" : "btn-outline-primary")">Cancelled</a>
                 </div>
@@ -55,6 +57,14 @@
                                         {
                                             <span class="badge bg-success px-3 py-2" style="font-size: 12px; border-radius: 20px;">Accepted</span>
                                         }
+                                        else if (app.Status == ApplicationStatus.IN_PROGRESS)
+                                        {
+                                            <span class="badge bg-info text-dark px-3 py-2" style="font-size: 12px; border-radius: 20px;">In Progress</span>
+                                        }
+                                        else if (app.Status == ApplicationStatus.COMPLETED)
+                                        {
+                                            <span class="badge bg-primary px-3 py-2" style="font-size: 12px; border-radius: 20px;">Completed</span>
+                                        }
                                         else if (app.Status == ApplicationStatus.REJECTED)
                                         {
                                             <span class="badge bg-danger px-3 py-2" style="font-size: 12px; border-radius: 20px;">Rejected</span>
@@ -70,14 +80,21 @@
                                 </div>
                                 <hr class="my-3" style="border-color: #f1f5f9;">
                                 <div class="d-flex justify-content-between align-items-center">
-                                    <div>
+                                    <div class="d-flex flex-wrap gap-2 align-items-center">
                                         <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#coverLetterModal-@app.Id">
                                             <i class="bi bi-file-earmark-text"></i> View Cover Letter
                                         </button>
+
+                                        @if (app.Status == ApplicationStatus.ACCEPTED || app.Status == ApplicationStatus.IN_PROGRESS)
+                                        {
+                                            <a href="/freelancer/jobs/@app.Id/submission" class="btn btn-success btn-sm"><i class="bi bi-check2-circle"></i> Submit for Review</a>
+                                        }
+
                                         @if (app.Status == ApplicationStatus.PENDING)
                                         {
                                             <form action="/freelancer/applications/@app.Id/cancel" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel this application?');">
-                                                <button type="submit" class="btn btn-outline-danger btn-sm ms-2">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
                                                     <i class="bi bi-x-circle"></i> Cancel Application
                                                 </button>
                                             </form>

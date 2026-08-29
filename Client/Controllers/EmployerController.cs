@@ -174,6 +174,23 @@ public class EmployerController : BaseController
         return RedirectToAction("Applications");
     }
 
+    [HttpPost("applications/request-revision")]
+    public async Task<IActionResult> RequestRevision(int id, string feedback)
+    {
+        try
+        {
+            await PostAsync<RequestRevisionDto, object>($"api/employer/applications/{id}/request-revision",
+                new RequestRevisionDto { Feedback = feedback });
+            TempData["Success"] = "Revision request sent to the freelancer.";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = "Could not send revision request: " + ex.Message;
+        }
+
+        return RedirectToAction("Applications");
+    }
+
 
     [HttpGet("jobs/create")]
     public async Task<IActionResult> CreateJob()

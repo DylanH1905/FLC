@@ -427,6 +427,77 @@ public class FreelancerController : BaseController
         return RedirectToAction("Applications");
     }
 
+    [HttpPost("applications/{id}/submit-for-review")]
+    public async Task<IActionResult> SubmitForReview(int id)
+    {
+        try
+        {
+            var response = await PostAsync<object, object>($"api/freelancer/applications/{id}/submit-for-review", new { });
+            TempData["Success"] = "Your work has been submitted for employer review.";
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction("Applications");
+    }
+
+    [HttpGet("jobs/{applicationId}/submission")]
+    public async Task<IActionResult> Submission(int applicationId)
+    {
+        try
+        {
+            var jobs = await GetAsync<List<MyJobDto>>("api/freelancer/my-jobs");
+            var job = jobs?.FirstOrDefault(j => j.ApplicationId == applicationId);
+            if (job == null) return NotFound();
+
+            return View(new CompletionSubmissionViewModel
+            {
+                Job = job,
+                Submission = job.Submission ?? new JobSubmissionDto { ApplicationId = applicationId },
+                Summary = job.Submission?.Summary ?? string.Empty,
+                Notes = job.Submission?.Notes
+            });
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+            return RedirectToAction("MyJobs");
+        }
+    }
+
+    [HttpPost("jobs/{applicationId}/submission")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Submission(int applicationId, CompletionSubmissionViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            model.Job.ApplicationId = applicationId;
+            return View(model);
+        }
+
+        try
+        {
+            var fields = new Dictionary<string, string>
+            {
+                ["summary"] = model.Summary,
+                ["notes"] = model.Notes ?? string.Empty,
+                ["evidenceUrls"] = model.EvidenceUrls ?? string.Empty
+            };
+            await PostMultipartFormAsync<object>($"api/freelancer/applications/{applicationId}/submit-for-review", fields,
+                model.EvidenceFiles, "evidenceFiles");
+            TempData["Success"] = "Your work has been submitted for employer review.";
+            return RedirectToAction("MyJobs");
+        }
+        catch (Exception ex)
+        {
+            TempData["Error"] = ex.Message;
+            model.Job.ApplicationId = applicationId;
+            return View(model);
+        }
+    }
+
     [HttpGet("my-jobs")]
     public async Task<IActionResult> MyJobs()
     {

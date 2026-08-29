@@ -14,5 +14,6 @@ namespace BusinessObjects.Enums
         CANCELLED = 4,
         IN_PROGRESS = 5,
         COMPLETED = 6,
+        WAITING_FOR_REVIEW = 7,
     }
 }

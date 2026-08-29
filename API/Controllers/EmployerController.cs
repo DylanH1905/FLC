@@ -177,25 +177,25 @@ public class EmployerController : BaseController
             .Include(a => a.Job)
             .Include(a => a.FreelancerProfile)
                 .ThenInclude(f => f.Account)
+            .Include(a => a.JobSubmission)
+            .ThenInclude(s => s.Evidences)
             .Where(a => a.Job.EmployerProfileId == employer.Id)
             .OrderByDescending(a => a.AppliedAt)
-            .Select(a => new EmployerApplicationDto
-            {
-                Id = a.Id,
-                JobId = a.JobId,
-                JobTitle = a.Job.Title,
-                FreelancerProfileId = a.FreelancerProfileId,
-                FreelancerAccountId = a.FreelancerProfile.AccountId,
-                FreelancerName = a.FreelancerProfile.Account.FullName,
-                CoverLetter = a.CoverLetter,
-                CvUrl = a.CvUrl,
-                Status = a.Status.ToString(),
-                AppliedAt = a.AppliedAt,
-                IsReviewed = _context.Reviews.Any(r => r.ReviewerId == _user.UserId && r.RevieweeId == a.FreelancerProfile.AccountId)
-            })
             .ToListAsync();
 
-        return Ok(applications);
+        var reviewedFreelancerIds = await _context.Reviews
+            .Where(r => r.ReviewerId == userId)
+            .Select(r => r.RevieweeId)
+            .ToListAsync();
+        var reviewedSet = reviewedFreelancerIds.ToHashSet();
+
+        var applicationDtos = _mapper.Map<List<EmployerApplicationDto>>(applications);
+        foreach (var applicationDto in applicationDtos)
+        {
+            applicationDto.IsReviewed = reviewedSet.Contains(applicationDto.FreelancerAccountId);
+        }
+
+        return Ok(applicationDtos);
     }
 
     [HttpPut("applications/{id}/status")]
@@ -384,8 +384,8 @@ public class EmployerController : BaseController
             return Forbid();
 
         // Verify status
-        if (application.Status != ApplicationStatus.IN_PROGRESS)
-            return BadRequest("Only IN_PROGRESS applications can be completed");
+        if (application.Status != ApplicationStatus.WAITING_FOR_REVIEW)
+            return BadRequest("Only submitted applications awaiting review can be completed.");
 
         var budget = application.Job.Budget;
         var commission = budget * feeSettings.CommissionPercent / 100;
@@ -493,6 +493,36 @@ public class EmployerController : BaseController
             await transaction.RollbackAsync();
             throw;
         }
+    }
+
+    [HttpPost("applications/{id}/request-revision")]
+    public async Task<IActionResult> RequestRevision(int id, [FromBody] RequestRevisionDto dto)
+    {
+        var employer = await _context.EmployerProfiles.FirstOrDefaultAsync(e => e.AccountId == _user.UserId);
+        if (employer == null) return Forbid();
+
+        var application = await _context.Applications
+            .Include(a => a.Job)
+            .Include(a => a.FreelancerProfile)
+            .Include(a => a.JobSubmission)
+            .FirstOrDefaultAsync(a => a.Id == id && a.Job.EmployerProfileId == employer.Id);
+
+        if (application == null) return NotFound("Application not found.");
+        if (application.Status != ApplicationStatus.WAITING_FOR_REVIEW || application.JobSubmission == null)
+            return BadRequest("Only a submitted job can be returned for revision.");
+
+        application.Status = ApplicationStatus.IN_PROGRESS;
+        application.JobSubmission.EmployerFeedback = dto.Feedback.Trim();
+        _context.Notifications.Add(new Notification
+        {
+            AccountId = application.FreelancerProfile.AccountId,
+            Content = $"Your submission for \"{application.Job.Title}\" needs revision: {application.JobSubmission.EmployerFeedback}",
+            IsRead = false,
+            CreatedAt = DateTime.Now
+        });
+
+        await _context.SaveChangesAsync();
+        return Ok(new { message = "Revision request sent to the freelancer." });
     }
 
     [HttpPost("report")]

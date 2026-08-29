@@ -238,6 +238,74 @@ namespace BusinessObjects.Migrations
                     b.ToTable("JobSkills");
                 });
 
+            modelBuilder.Entity("BusinessObjects.Models.JobSubmission", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ApplicationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EmployerFeedback")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Summary")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId")
+                        .IsUnique();
+
+                    b.ToTable("JobSubmissions");
+                });
+
+            modelBuilder.Entity("BusinessObjects.Models.JobSubmissionEvidence", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("JobSubmissionId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("JobSubmissionId");
+
+                    b.ToTable("JobSubmissionEvidences");
+                });
+
             modelBuilder.Entity("BusinessObjects.Models.Notification", b =>
                 {
                     b.Property<int>("Id")
@@ -658,6 +726,28 @@ namespace BusinessObjects.Migrations
                     b.Navigation("Skill");
                 });
 
+            modelBuilder.Entity("BusinessObjects.Models.JobSubmission", b =>
+                {
+                    b.HasOne("BusinessObjects.Models.Application", "Application")
+                        .WithOne("JobSubmission")
+                        .HasForeignKey("BusinessObjects.Models.JobSubmission", "ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Application");
+                });
+
+            modelBuilder.Entity("BusinessObjects.Models.JobSubmissionEvidence", b =>
+                {
+                    b.HasOne("BusinessObjects.Models.JobSubmission", "JobSubmission")
+                        .WithMany("Evidences")
+                        .HasForeignKey("JobSubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("JobSubmission");
+                });
+
             modelBuilder.Entity("BusinessObjects.Models.Notification", b =>
                 {
                     b.HasOne("BusinessObjects.Models.User", "Account")
@@ -764,11 +854,21 @@ namespace BusinessObjects.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("BusinessObjects.Models.Application", b =>
+                {
+                    b.Navigation("JobSubmission");
+                });
+
             modelBuilder.Entity("BusinessObjects.Models.Job", b =>
                 {
                     b.Navigation("Applications");
 
                     b.Navigation("JobSkills");
+                });
+
+            modelBuilder.Entity("BusinessObjects.Models.JobSubmission", b =>
+                {
+                    b.Navigation("Evidences");
                 });
 
             modelBuilder.Entity("BusinessObjects.Models.User", b =>

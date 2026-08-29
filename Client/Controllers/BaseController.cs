@@ -183,6 +183,37 @@ namespace Client.Controllers
             return await response.Content.ReadFromJsonAsync<TResponse>();
         }
 
+        protected async Task<TResponse?> PostMultipartFormAsync<TResponse>(string endpoint, Dictionary<string, string> formFields,
+            IEnumerable<IFormFile>? files, string fileFieldName)
+        {
+            var client = CreateClient();
+            using var content = new MultipartFormDataContent();
+
+            foreach (var field in formFields)
+            {
+                content.Add(new StringContent(field.Value ?? string.Empty), field.Key);
+            }
+
+            if (files != null)
+            {
+                foreach (var file in files.Where(f => f.Length > 0))
+                {
+                    var streamContent = new StreamContent(file.OpenReadStream());
+                    streamContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType ?? "application/octet-stream");
+                    content.Add(streamContent, fileFieldName, file.FileName);
+                }
+            }
+
+            var response = await client.PostAsync(endpoint, content);
+            if (!response.IsSuccessStatusCode)
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                throw new Exception(error);
+            }
+
+            return await response.Content.ReadFromJsonAsync<TResponse>();
+        }
+
 
 
         [HttpPost("change-password")]

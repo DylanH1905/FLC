@@ -121,6 +121,7 @@ public class MyJobDto
     public JobStatus JobStatus { get; set; }
     public PaymentStatus? PaymentStatus { get; set; }
     public bool IsReviewed { get; set; } = false;
+    public JobSubmissionDto? Submission { get; set; }
     
     public int ProgressStage { get; set; }
 }

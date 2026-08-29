@@ -32,6 +32,8 @@ namespace BusinessObjects
         public DbSet<Report> Reports { get; set; }
         public DbSet<Wallet> Wallets { get; set; }
         public DbSet<Transaction> Transactions { get; set; }
+        public DbSet<JobSubmission> JobSubmissions { get; set; }
+        public DbSet<JobSubmissionEvidence> JobSubmissionEvidences { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -56,6 +58,18 @@ namespace BusinessObjects
                 .WithMany()
                 .HasForeignKey(a => a.FreelancerProfileId)
                 .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<JobSubmission>()
+                .HasOne(s => s.Application)
+                .WithOne(a => a.JobSubmission)
+                .HasForeignKey<JobSubmission>(s => s.ApplicationId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<JobSubmissionEvidence>()
+                .HasOne(e => e.JobSubmission)
+                .WithMany(s => s.Evidences)
+                .HasForeignKey(e => e.JobSubmissionId)
+                .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<FreelancerSkill>()
                 .HasKey(fs => new { fs.FreelancerProfileId, fs.SkillId });

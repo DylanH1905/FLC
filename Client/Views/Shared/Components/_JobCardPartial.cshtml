@@ -27,7 +27,7 @@
                 </div>
                 <div class="position-relative bg-white px-2" style="z-index: 2;">
                     <div class="btn btn-sm rounded-circle @(Model.ProgressStage >= 2 ? "btn-success" : "btn-secondary") px-2 py-1 fw-bold">2</div>
-                    <div class="mt-1"><small class="fw-semibold">Pending Payment</small></div>
+                    <div class="mt-1"><small class="fw-semibold">Under Review</small></div>
                 </div>
                 <div class="position-relative bg-white px-2" style="z-index: 2;">
                     <div class="btn btn-sm rounded-circle @(Model.ProgressStage >= 3 ? "btn-success" : "btn-secondary") px-2 py-1 fw-bold">3</div>
@@ -42,13 +42,21 @@
         
         <div class="mt-4 pt-2 border-top d-flex justify-content-between align-items-center flex-wrap gap-2">
             <div>
-                @if (Model.ProgressStage == 3)
+                @if (Model.Status == BusinessObjects.Enums.ApplicationStatus.WAITING_FOR_REVIEW)
                 {
-                    <span class="text-warning fw-semibold small"><i class="bi bi-hourglass-split me-1"></i>Waiting for employer payment...</span>
+                    <span class="text-warning fw-semibold small"><i class="bi bi-hourglass-split me-1"></i>Waiting for employer review</span>
                 }
             </div>
             <div class="d-flex gap-2">
                 <a href="/freelancer/jobs/@Model.JobId" class="btn btn-outline-primary btn-sm rounded-pill px-3">View Details</a>
+                @if (Model.Status == BusinessObjects.Enums.ApplicationStatus.IN_PROGRESS)
+                {
+                    <a href="/freelancer/jobs/@Model.ApplicationId/submission" class="btn btn-success btn-sm rounded-pill px-3">@(string.IsNullOrEmpty(Model.Submission?.EmployerFeedback) ? "Submit Work" : "Revise Submission")</a>
+                }
+                else if (Model.Status == BusinessObjects.Enums.ApplicationStatus.WAITING_FOR_REVIEW)
+                {
+                    <a href="/freelancer/jobs/@Model.ApplicationId/submission" class="btn btn-outline-secondary btn-sm rounded-pill px-3">View Submission</a>
+                }
                 @if (Model.ProgressStage == 4 && !Model.IsReviewed)
                 {
                     <button class="btn btn-primary btn-sm rounded-pill px-3" onclick="openReviewModal(@Model.EmployerId, '@Model.EmployerName')">Review Employer</button>

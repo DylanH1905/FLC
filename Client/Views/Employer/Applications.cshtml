@@ -27,6 +27,7 @@
                         <th>Status</th>
                         <th>Cover Letter</th>
                         <th>CV</th>
+                        <th>Completion Details</th>
                         <th class="text-end pe-4">Actions</th>
                     </tr>
                 </thead>
@@ -51,6 +52,10 @@
                                     else if (app.Status == "ACCEPTED" || app.Status == "IN_PROGRESS")
                                     {
                                         <span class="badge bg-info px-3 py-2 rounded-pill">In Progress</span>
+                                    }
+                                    else if (app.Status == "WAITING_FOR_REVIEW")
+                                    {
+                                        <span class="badge bg-warning text-dark px-3 py-2 rounded-pill">Awaiting Review</span>
                                     }
                                     else if (app.Status == "COMPLETED")
                                     {
@@ -79,6 +84,31 @@
                                          <span class="text-muted opacity-50 small">Not available</span>
                                      }
                                  </td>
+                                 <td>
+                                     @if (app.Submission != null)
+                                     {
+                                         <details style="min-width: 210px; max-width: 300px;">
+                                             <summary class="text-primary" style="cursor: pointer;">View submission</summary>
+                                             <div class="small mt-2" style="white-space: pre-wrap;"><strong>Summary:</strong> @app.Submission.Summary</div>
+                                             @if (!string.IsNullOrWhiteSpace(app.Submission.Notes))
+                                             {
+                                                 <div class="small mt-2" style="white-space: pre-wrap;"><strong>Notes:</strong> @app.Submission.Notes</div>
+                                             }
+                                             @if (app.Submission.Evidences.Any())
+                                             {
+                                                 <div class="small fw-semibold mt-2">Evidence</div>
+                                                 @foreach (var evidence in app.Submission.Evidences)
+                                                 {
+                                                     <a href="@evidence.Url" target="_blank" rel="noopener" class="d-block small text-decoration-none text-truncate">@evidence.Title</a>
+                                                 }
+                                             }
+                                         </details>
+                                     }
+                                     else
+                                     {
+                                         <span class="text-muted small">Not submitted</span>
+                                     }
+                                 </td>
                                  <td class="text-end pe-4">
                                      <div class="d-inline-flex align-items-center gap-1.5 justify-content-end">
                                          @if (app.Status == "PENDING")
@@ -98,13 +128,20 @@
                                                  </button>
                                              </form>
                                          }
-                                         else if (app.Status == "ACCEPTED" || app.Status == "IN_PROGRESS")
+                                         else if (app.Status == "WAITING_FOR_REVIEW")
                                          {
+                                             <form asp-action="RequestRevision" method="post" class="d-flex gap-1 mb-1">
+                                                 <input type="hidden" name="id" value="@app.Id" />
+                                                 <input type="text" name="feedback" class="form-control form-control-sm" style="width: 180px;" placeholder="Revision feedback" required />
+                                                 <button type="submit" class="btn btn-sm btn-outline-warning text-dark" title="Request revision">
+                                                     <i class="bi bi-arrow-counterclockwise"></i>
+                                                 </button>
+                                             </form>
                                              <form asp-action="Complete" method="post" class="d-inline">
                                                  <input type="hidden" name="id" value="@app.Id" />
                                                  <button type="submit" class="btn btn-sm btn-primary rounded-pill px-2.5 py-1 shadow-none"
-                                                         onclick="return confirm('Confirm project completion? The money from your wallet will be transferred to the Freelancer (after deducting 10% system commission).')">
-                                                     <i class="bi bi-check-circle me-1"></i>Complete
+                                                         onclick="return confirm('Approve this submitted work and transfer payment to the freelancer?')">
+                                                     <i class="bi bi-check-circle me-1"></i>Approve &amp; Pay
                                                  </button>
                                              </form>
                                          }
@@ -137,7 +174,7 @@
                     else
                     {
                         <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
+                            <td colspan="8" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
                                 No applications have been submitted for your projects yet.
                             </td>

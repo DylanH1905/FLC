@@ -60,6 +60,7 @@ namespace BusinessObjects.Mapping
                 .ForMember(dest => dest.JobTitle, opt => opt.MapFrom(src => src.Job != null ? src.Job.Title : ""))
                 .ForMember(dest => dest.Budget, opt => opt.MapFrom(src => src.Job != null ? src.Job.Budget : 0))
                 .ForMember(dest => dest.Deadline, opt => opt.MapFrom(src => src.Job != null ? src.Job.Deadline : null))
+                .ForMember(dest => dest.Submission, opt => opt.MapFrom(src => src.JobSubmission))
                 .ForMember(dest => dest.EmployerName, opt => opt.MapFrom(src => 
                     src.Job != null && src.Job.EmployerProfile != null && src.Job.EmployerProfile.Account != null 
                         ? src.Job.EmployerProfile.Account.FullName 
@@ -68,6 +69,17 @@ namespace BusinessObjects.Mapping
                     src.Job != null && src.Job.EmployerProfile != null ? src.Job.EmployerProfile.CompanyName : ""))
                 .ForMember(dest => dest.Logo, opt => opt.MapFrom(src => 
                     src.Job != null && src.Job.EmployerProfile != null ? src.Job.EmployerProfile.Logo : ""));
+
+            CreateMap<JobSubmission, JobSubmissionDto>();
+            CreateMap<JobSubmissionEvidence, JobSubmissionEvidenceDto>();
+
+            CreateMap<Application, EmployerApplicationDto>()
+                .ForMember(dest => dest.JobTitle, opt => opt.MapFrom(src => src.Job.Title))
+                .ForMember(dest => dest.FreelancerAccountId, opt => opt.MapFrom(src => src.FreelancerProfile.AccountId))
+                .ForMember(dest => dest.FreelancerName, opt => opt.MapFrom(src => src.FreelancerProfile.Account.FullName))
+                .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()))
+                .ForMember(dest => dest.Submission, opt => opt.MapFrom(src => src.JobSubmission))
+                .ForMember(dest => dest.IsReviewed, opt => opt.Ignore());
 
             CreateMap<Report, ReportDto>()
                 .ForMember(dest => dest.CreatedOn, opt => opt.MapFrom(src => src.CreatedAt))

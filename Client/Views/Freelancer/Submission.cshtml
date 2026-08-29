@@ -1,0 +1,77 @@
+@model Client.Models.Freelancer.CompletionSubmissionViewModel
+@using BusinessObjects.Enums
+@{
+    ViewData["Title"] = "Submit Work";
+    Layout = "_Layout";
+    var isUnderReview = Model.Job.Status == ApplicationStatus.WAITING_FOR_REVIEW;
+}
+
+<div class="container-fluid px-3 px-md-4 px-xl-5 my-4">
+    <div class="fl-settings-wrapper shadow-sm">
+        @await Html.PartialAsync("_FreelancerSidebar", "MyJobs")
+        <div class="fl-settings-content">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">Completion Details</h4>
+                    <p class="text-muted mb-0 small">@Model.Job.JobTitle</p>
+                </div>
+                <a asp-action="MyJobs" class="btn btn-outline-secondary btn-sm">Back to My Jobs</a>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Submission.EmployerFeedback))
+            {
+                <div class="alert alert-warning"><strong>Revision requested:</strong> @Model.Submission.EmployerFeedback</div>
+            }
+
+            @if (isUnderReview)
+            {
+                <div class="alert alert-info">Submitted on @Model.Submission.SubmittedAt?.ToString("dd/MM/yyyy HH:mm"). The employer is reviewing your work.</div>
+            }
+
+            <form asp-action="Submission" asp-route-applicationId="@Model.Job.ApplicationId" method="post" enctype="multipart/form-data">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                <fieldset disabled="@isUnderReview">
+                    <div class="mb-3">
+                        <label asp-for="Summary" class="form-label fw-semibold">Completed Work Summary</label>
+                        <textarea asp-for="Summary" class="form-control" rows="5" placeholder="Describe the completed work, deliverables, and how the employer can verify it."></textarea>
+                        <span asp-validation-for="Summary" class="text-danger small"></span>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="Notes" class="form-label fw-semibold">Notes for Employer</label>
+                        <textarea asp-for="Notes" class="form-control" rows="3" placeholder="Testing instructions, access notes, or other handover details."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="EvidenceUrls" class="form-label fw-semibold">Evidence Links</label>
+                        <textarea asp-for="EvidenceUrls" class="form-control" rows="3" placeholder="One valid URL per line, e.g. demo, repository, Figma, or Drive link."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="EvidenceFiles" class="form-label fw-semibold">Evidence Files</label>
+                        <input asp-for="EvidenceFiles" type="file" class="form-control" multiple accept=".pdf,.doc,.docx,.zip,.png,.jpg,.jpeg" />
+                        <div class="form-text">PDF, DOC, DOCX, ZIP, PNG, JPG, or JPEG. Maximum 10 MB per file.</div>
+                    </div>
+                </fieldset>
+
+                @if (Model.Submission.Evidences.Any())
+                {
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Submitted Evidence</label>
+                        <ul class="list-group">
+                            @foreach (var evidence in Model.Submission.Evidences)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@evidence.Title</span>
+                                    <a href="@evidence.Url" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Open</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
+
+                @if (!isUnderReview)
+                {
+                    <button type="submit" class="btn btn-success"><i class="bi bi-send-check me-1"></i>Submit for Employer Review</button>
+                }
+            </form>
+        </div>
+    </div>
+</div>
